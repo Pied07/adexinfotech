@@ -52,6 +52,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());",
           }}
         />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1949448212233509"
+          crossOrigin="anonymous"
+        />
       </head>
       <body style={{ margin: 0, padding: 0 }}>
         <script
