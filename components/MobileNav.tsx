@@ -39,7 +39,7 @@ export function MobileNav() {
           <Link href="/about" onClick={closeMenu}>
             <span>03</span> About
           </Link>
-          <Link href="/blog" onClick={closeMenu}>
+          <Link href="/insights" onClick={closeMenu}>
             <span>04</span> Insights
           </Link>
           <Link href="/contact" onClick={closeMenu}>

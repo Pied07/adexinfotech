@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return post ? { title: post.seoTitle || `${post.title} | MARSMENT`, description: post.seoDescription || post.excerpt } : {}
 }
 
-export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+export default async function InsightPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = await getPost(slug)
   if (!post) notFound()
@@ -21,7 +21,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   return (
     <main className="article-page">
       <article className="article container">
-        <Link href="/blog" className="back-link">
+        <Link href="/insights" className="back-link">
           <ArrowLeft size={14} />
           <span>RETURN TO TRANSMISSIONS</span>
         </Link>

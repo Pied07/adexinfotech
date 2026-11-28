@@ -1,5 +1,14 @@
+import type { Metadata } from 'next'
 import { getSettings } from '@/lib/cms'
 import { PageIntro, RichText, richTextHasContent } from '@/components/Blocks'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.termsSeoTitle || 'Terms & Conditions | Marsment' },
+    description: settings?.termsSeoDescription || 'Review the terms and conditions for using the Marsment website and digital services.',
+  }
+}
 
 export default async function TermsPage() {
   const s = (await getSettings()) as Record<string, unknown> | null

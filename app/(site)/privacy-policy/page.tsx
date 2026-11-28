@@ -1,5 +1,14 @@
+import type { Metadata } from 'next'
 import { getSettings } from '@/lib/cms'
 import { PageIntro, RichText, richTextHasContent } from '@/components/Blocks'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.privacySeoTitle || 'Privacy Policy | Marsment' },
+    description: settings?.privacySeoDescription || 'Read the Marsment privacy policy to learn how we collect, use, and protect personal information.',
+  }
+}
 
 export default async function PrivacyPage() {
   const s = (await getSettings()) as Record<string, unknown> | null

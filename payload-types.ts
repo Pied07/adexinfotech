@@ -806,6 +806,8 @@ export interface SiteSetting {
   ctaHeading?: string | null;
   ctaAccent?: string | null;
   ctaDescription?: string | null;
+  privacySeoTitle?: string | null;
+  privacySeoDescription?: string | null;
   privacyEyebrow?: string | null;
   privacyTitle?: string | null;
   privacySubtitle?: string | null;
@@ -827,6 +829,8 @@ export interface SiteSetting {
     };
     [k: string]: unknown;
   } | null;
+  termsSeoTitle?: string | null;
+  termsSeoDescription?: string | null;
   termsEyebrow?: string | null;
   termsTitle?: string | null;
   termsSubtitle?: string | null;
@@ -1009,10 +1013,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   ctaHeading?: T;
   ctaAccent?: T;
   ctaDescription?: T;
+  privacySeoTitle?: T;
+  privacySeoDescription?: T;
   privacyEyebrow?: T;
   privacyTitle?: T;
   privacySubtitle?: T;
   privacyPolicy?: T;
+  termsSeoTitle?: T;
+  termsSeoDescription?: T;
   termsEyebrow?: T;
   termsTitle?: T;
   termsSubtitle?: T;

@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function BlogPage() {
+export default async function InsightsPage() {
   const [posts, rawSettings] = await Promise.all([getPosts(), getSettings()])
   const settings = rawSettings as Record<string, unknown> | null
 
@@ -33,7 +33,7 @@ export default async function BlogPage() {
             return (
               <Link
                 className="blog-card"
-                href={`/blog/${post.slug}`}
+                href={`/insight/${post.slug}`}
                 key={post.id}
                 data-reveal
                 style={{ '--card-delay': `${(index % 3) * 80}ms` } as React.CSSProperties}

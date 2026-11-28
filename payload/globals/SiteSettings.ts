@@ -257,6 +257,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Privacy & Terms',
           fields: [
+            { name: 'privacySeoTitle', type: 'text', label: 'Privacy Policy SEO Title' },
+            { name: 'privacySeoDescription', type: 'textarea', label: 'Privacy Policy SEO Description' },
             { name: 'privacyEyebrow', type: 'text', defaultValue: 'LEGAL PROTOCOL • MARSMENT' },
             { name: 'privacyTitle', type: 'text', defaultValue: 'Privacy Policy' },
             {
@@ -271,6 +273,8 @@ export const SiteSettings: GlobalConfig = {
                 description: 'Write your full Privacy Policy using rich text headings, lists, links, and tables.',
               },
             },
+            { name: 'termsSeoTitle', type: 'text', label: 'Terms SEO Title' },
+            { name: 'termsSeoDescription', type: 'textarea', label: 'Terms SEO Description' },
             { name: 'termsEyebrow', type: 'text', defaultValue: 'TERMS OF ENGAGEMENT • MARSMENT' },
             { name: 'termsTitle', type: 'text', defaultValue: 'Terms & Conditions' },
             {
