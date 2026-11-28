@@ -56,6 +56,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Home Page',
           fields: [
+            { name: 'homeSeoTitle', type: 'text', label: 'SEO Title' },
+            { name: 'homeSeoDescription', type: 'textarea', label: 'SEO Description' },
             { name: 'heroEyebrow', type: 'text', defaultValue: 'MISSION BRIEFING • EXPEDITION 01' },
             { name: 'heroTitle', type: 'text', defaultValue: 'Engineering Velocity' },
             { name: 'heroAccent', type: 'text', defaultValue: 'Beyond Boundaries.' },
@@ -144,6 +146,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'About Page',
           fields: [
+            { name: 'aboutSeoTitle', type: 'text', label: 'SEO Title' },
+            { name: 'aboutSeoDescription', type: 'textarea', label: 'SEO Description' },
             { name: 'aboutEyebrow', type: 'text', defaultValue: 'MISSION CONTROL • ABOUT MARSMENT' },
             { name: 'aboutIntroTitle', type: 'text', defaultValue: 'Precision Engineering.' },
             { name: 'aboutIntroAccent', type: 'text', defaultValue: 'Interplanetary Ambition.' },
@@ -175,6 +179,10 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Services & Blog',
           fields: [
+            { name: 'servicesSeoTitle', type: 'text', label: 'Services SEO Title' },
+            { name: 'servicesSeoDescription', type: 'textarea', label: 'Services SEO Description' },
+            { name: 'blogSeoTitle', type: 'text', label: 'Blog SEO Title' },
+            { name: 'blogSeoDescription', type: 'textarea', label: 'Blog SEO Description' },
             { name: 'servicesPageEyebrow', type: 'text', defaultValue: 'CAPABILITIES & SYSTEMS • MARSMENT' },
             { name: 'servicesPageTitle', type: 'text', defaultValue: 'Specialized Disciplines.' },
             { name: 'servicesPageAccent', type: 'text', defaultValue: 'Singular Mastery.' },
@@ -208,6 +216,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Contact & CTA',
           fields: [
+            { name: 'contactSeoTitle', type: 'text', label: 'SEO Title' },
+            { name: 'contactSeoDescription', type: 'textarea', label: 'SEO Description' },
             { name: 'contactPageEyebrow', type: 'text', defaultValue: 'DIRECT TRANSMISSION • MARSMENT' },
             { name: 'contactPageTitle', type: 'text', defaultValue: 'Establish Contact.' },
             { name: 'contactPageAccent', type: 'text', defaultValue: 'Initiate Your Launch.' },

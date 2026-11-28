@@ -1,7 +1,16 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { ArrowUpRight, Radio, Calendar, User } from 'lucide-react'
 import { CTA, PageIntro } from '@/components/Blocks'
 import { getPosts, getSettings, mediaURL } from '@/lib/cms'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.blogSeoTitle || 'Digital Marketing & Technology Insights | Marsment' },
+    description: settings?.blogSeoDescription || 'Read Marsment insights on web development, SEO, digital marketing, artificial intelligence, and business growth.',
+  }
+}
 
 export default async function BlogPage() {
   const [posts, rawSettings] = await Promise.all([getPosts(), getSettings()])

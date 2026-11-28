@@ -1,8 +1,17 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { ArrowUpRight, Sparkles, Filter, CheckCircle2 } from 'lucide-react'
 import { getServices, getSettings, mediaURL } from '@/lib/cms'
 import { CTA, PageIntro } from '@/components/Blocks'
 import { serviceSlug, starterServices } from '@/lib/starter-services'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.servicesSeoTitle || 'Digital Marketing & Web Development Services | Marsment' },
+    description: settings?.servicesSeoDescription || 'Explore Marsment services in web development, software, branding, SEO, and digital marketing for growing businesses.',
+  }
+}
 
 const photos = [
   process.env.NEXT_PUBLIC_SERVICE_IMAGE_ONE,

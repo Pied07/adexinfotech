@@ -1,27 +1,33 @@
-import * as migration_20261122_175444 from './20261122_175444.ts';
-import * as migration_20261123_120000 from './20261123_120000.ts';
-import * as migration_20261123_130000 from './20261123_130000.ts';
-import * as migration_20261126_153218_add_404_site_settings_fields from './20261126_153218_add_404_site_settings_fields.ts';
+import * as migration_20261122_175444 from './20261122_175444';
+import * as migration_20261123_120000 from './20261123_120000';
+import * as migration_20261123_130000 from './20261123_130000';
+import * as migration_20261126_153218_add_404_site_settings_fields from './20261126_153218_add_404_site_settings_fields';
+import * as migration_20261128_180524_add_page_specific_seo_fields from './20261128_180524_add_page_specific_seo_fields';
 
 export const migrations = [
   {
     up: migration_20261122_175444.up,
     down: migration_20261122_175444.down,
-    name: '20261122_175444'
+    name: '20261122_175444',
   },
   {
     up: migration_20261123_120000.up,
     down: migration_20261123_120000.down,
-    name: '20261123_120000'
+    name: '20261123_120000',
   },
   {
     up: migration_20261123_130000.up,
     down: migration_20261123_130000.down,
-    name: '20261123_130000'
+    name: '20261123_130000',
   },
   {
     up: migration_20261126_153218_add_404_site_settings_fields.up,
     down: migration_20261126_153218_add_404_site_settings_fields.down,
-    name: '20261126_153218_add_404_site_settings_fields'
+    name: '20261126_153218_add_404_site_settings_fields',
+  },
+  {
+    up: migration_20261128_180524_add_page_specific_seo_fields.up,
+    down: migration_20261128_180524_add_page_specific_seo_fields.down,
+    name: '20261128_180524_add_page_specific_seo_fields'
   },
 ];

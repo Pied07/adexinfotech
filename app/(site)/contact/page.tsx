@@ -1,7 +1,16 @@
+import type { Metadata } from 'next'
 import { getServices, getSettings, mediaURL } from '@/lib/cms'
 import { InquiryForm } from '@/components/InquiryForm'
 import { PageIntro } from '@/components/Blocks'
 import { Mail, Phone, MapPin, Clock, ArrowUpRight, ShieldCheck, Sparkles } from 'lucide-react'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.contactSeoTitle || 'Contact Marsment | Start a Project' },
+    description: settings?.contactSeoDescription || 'Contact Marsment to discuss web development, digital marketing, or a custom technology project for your business.',
+  }
+}
 
 export default async function ContactPage() {
   const [rawSettings, services] = await Promise.all([getSettings(), getServices()])

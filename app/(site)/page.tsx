@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { ArrowDown, ArrowUpRight, Compass, Shield, Zap, Sparkles, Terminal, Activity, Layers, Rocket } from 'lucide-react'
 import { CTA } from '@/components/Blocks'
 import { HomeServicesCarousel } from '@/components/HomeServicesCarousel'
@@ -7,6 +8,14 @@ import { HeroMarsGlobe } from '@/components/HeroMarsGlobe'
 import { CertificateBadges, type CertificateItem } from '@/components/CertificateBadges'
 import { getServices, getSettings, mediaURL } from '@/lib/cms'
 import { serviceSlug, starterServices } from '@/lib/starter-services'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.homeSeoTitle || 'Marsment | Digital Marketing & Web Development Agency' },
+    description: settings?.homeSeoDescription || 'Marsment helps ambitious businesses grow with strategic digital marketing, custom web development, and technology solutions.',
+  }
+}
 
 const serviceImages = [
   process.env.NEXT_PUBLIC_SERVICE_IMAGE_ONE,

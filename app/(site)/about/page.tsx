@@ -1,8 +1,17 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { ArrowUpRight, Compass, Target, Eye, Sparkles, Shield, Rocket } from 'lucide-react'
 import { CTA, PageIntro, RichText, richTextHasContent } from '@/components/Blocks'
 import { CertificateBadges, type CertificateItem } from '@/components/CertificateBadges'
 import { getSettings, mediaURL } from '@/lib/cms'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings()
+  return {
+    title: { absolute: settings?.aboutSeoTitle || 'About Marsment | Our Digital Agency' },
+    description: settings?.aboutSeoDescription || 'Learn about Marsment, a digital agency combining web development, technology, and marketing to help businesses grow.',
+  }
+}
 
 export default async function AboutPage() {
   const rawSettings = await getSettings()

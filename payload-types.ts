@@ -678,6 +678,8 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  homeSeoTitle?: string | null;
+  homeSeoDescription?: string | null;
   heroEyebrow?: string | null;
   heroTitle?: string | null;
   heroAccent?: string | null;
@@ -735,6 +737,8 @@ export interface SiteSetting {
   transmissionAccent?: string | null;
   transmissionLabel?: string | null;
   transmissionCopy?: string | null;
+  aboutSeoTitle?: string | null;
+  aboutSeoDescription?: string | null;
   aboutEyebrow?: string | null;
   aboutIntroTitle?: string | null;
   aboutIntroAccent?: string | null;
@@ -770,6 +774,10 @@ export interface SiteSetting {
   aboutCloserHeading?: string | null;
   aboutCloserAccent?: string | null;
   aboutCloserDescription?: string | null;
+  servicesSeoTitle?: string | null;
+  servicesSeoDescription?: string | null;
+  blogSeoTitle?: string | null;
+  blogSeoDescription?: string | null;
   servicesPageEyebrow?: string | null;
   servicesPageTitle?: string | null;
   servicesPageAccent?: string | null;
@@ -782,6 +790,8 @@ export interface SiteSetting {
   blogPageTitle?: string | null;
   blogPageAccent?: string | null;
   blogPageSubtitle?: string | null;
+  contactSeoTitle?: string | null;
+  contactSeoDescription?: string | null;
   contactPageEyebrow?: string | null;
   contactPageTitle?: string | null;
   contactPageAccent?: string | null;
@@ -885,6 +895,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         showInHero?: T;
         id?: T;
       };
+  homeSeoTitle?: T;
+  homeSeoDescription?: T;
   heroEyebrow?: T;
   heroTitle?: T;
   heroAccent?: T;
@@ -942,6 +954,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   transmissionAccent?: T;
   transmissionLabel?: T;
   transmissionCopy?: T;
+  aboutSeoTitle?: T;
+  aboutSeoDescription?: T;
   aboutEyebrow?: T;
   aboutIntroTitle?: T;
   aboutIntroAccent?: T;
@@ -963,6 +977,10 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   aboutCloserHeading?: T;
   aboutCloserAccent?: T;
   aboutCloserDescription?: T;
+  servicesSeoTitle?: T;
+  servicesSeoDescription?: T;
+  blogSeoTitle?: T;
+  blogSeoDescription?: T;
   servicesPageEyebrow?: T;
   servicesPageTitle?: T;
   servicesPageAccent?: T;
@@ -975,6 +993,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   blogPageTitle?: T;
   blogPageAccent?: T;
   blogPageSubtitle?: T;
+  contactSeoTitle?: T;
+  contactSeoDescription?: T;
   contactPageEyebrow?: T;
   contactPageTitle?: T;
   contactPageAccent?: T;
