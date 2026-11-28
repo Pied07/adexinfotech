@@ -45,18 +45,20 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     // The root app/layout.tsx is a passthrough so it doesn't conflict with
     // the Payload admin's own <html>/<body> in app/(payload)/layout.tsx.
     <html lang="en">
-      <body style={{ margin: 0, padding: 0 }}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }}
-        />
+      <head>
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHSN5ZNC" />
         <script
           dangerouslySetInnerHTML={{
             __html: "window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());",
           }}
         />
+      </head>
+      <body style={{ margin: 0, padding: 0 }}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c') }}
+        />
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W6MHTBNS" />
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KHSN5ZNC" />
         <SiteShell>{children}</SiteShell>
       </body>
     </html>
