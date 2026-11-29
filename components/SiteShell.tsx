@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowUpRight, MessageCircle, Sparkles, Mail, Phone, MapPin } from 'lucide-react'
-import { getSettings, mediaURL } from '@/lib/cms'
+import { getSettings, mediaURL, getServices } from '@/lib/cms'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { MobileNav } from '@/components/MobileNav'
 import { PageTransition } from '@/components/PageTransition'
@@ -13,6 +13,7 @@ import { FloatingWhatsApp } from '@/components/FloatingWhatsApp'
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   const settings = await getSettings()
+  const services = await getServices(5)
   const name = settings?.businessName || process.env.NEXT_PUBLIC_BUSINESS_NAME || 'MARSMENT'
   const tagline = settings?.tagline || process.env.NEXT_PUBLIC_TAGLINE || 'Web • Development • Marketing'
   const logo = mediaURL(settings?.logo) || '/marsment-logo.jpg'
@@ -143,12 +144,10 @@ export async function SiteShell({ children }: { children: ReactNode }) {
 
           <div className="footer-links-col">
             <h4>Capabilities</h4>
-            <Link href="/services/website-development">Website Development</Link>
-            <Link href="/services/saas">SaaS Systems</Link>
-            <Link href="/services/ai-ml">AI & Machine Learning</Link>
-            <Link href="/services/digital-marketing">Digital Marketing</Link>
-            <Link href="/services/seo-and-geo">SEO & GEO Optimization</Link>
-            <Link href="/services">View All 15 Services →</Link>
+            {services?.map((service) => (
+              <Link href={`/services/${service.slug}`} key={service.id}>{service.title}</Link>
+            ))}
+            <Link href="/services">View All Services →</Link>
           </div>
 
           <div className="footer-links-col">
