@@ -22,7 +22,7 @@ export const SiteSettings: GlobalConfig = {
             { name: 'email', type: 'email' },
             { name: 'phone', type: 'text' },
             { name: 'address', type: 'textarea' },
-            { name: 'mapLink', type: 'text', label: 'Map link', admin: { description: 'Paste a Google Maps share or embed URL for this address.' } },
+            { name: 'mapLink', type: 'textarea', label: 'Map link', admin: { description: 'Paste the Google Maps URL or the full iframe embed snippet from Google Maps.' } },
             { name: 'whatsappNumber', type: 'text', admin: { description: 'Country code and number, digits only.' } },
             {
               name: 'socialLinks',

@@ -143,3 +143,20 @@ export function mediaURL(media: unknown): string | undefined {
   if (!doc.url) return undefined
   return /^https?:\/\//i.test(doc.url) ? doc.url : `${process.env.NEXT_PUBLIC_SERVER_URL || ''}${doc.url}`
 }
+
+/** Accepts either a map URL or the full iframe snippet copied from Google Maps. */
+export function mapURL(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined
+
+  let candidate = value.trim()
+  const iframeSrc = candidate.match(/<iframe\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/i)
+  if (iframeSrc) candidate = iframeSrc[2].replace(/&amp;/gi, '&')
+
+  try {
+    const parsed = new URL(candidate)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return undefined
+    return parsed.toString()
+  } catch {
+    return undefined
+  }
+}

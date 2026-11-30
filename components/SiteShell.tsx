@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowUpRight, MessageCircle, Mail, Phone, MapPin } from 'lucide-react'
-import { getSettings, mediaURL, getServices } from '@/lib/cms'
+import { getSettings, mediaURL, mapURL, getServices } from '@/lib/cms'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { MobileNav } from '@/components/MobileNav'
 import { PageTransition } from '@/components/PageTransition'
@@ -21,7 +21,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   const email = settings?.email || 'info@marsment.com'
   const phone = settings?.phone
   const address = settings?.address
-  const mapLink = settings?.mapLink
+  const mapLink = mapURL(settings?.mapLink)
   const socialLinks = settings?.socialLinks?.filter((item) => item.label && item.url) || []
   const whatsapp = settings?.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
 

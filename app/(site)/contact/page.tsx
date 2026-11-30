@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getServices, getSettings, mediaURL } from '@/lib/cms'
+import { getServices, getSettings, mapURL, mediaURL } from '@/lib/cms'
 import { InquiryForm } from '@/components/InquiryForm'
 import { PageIntro } from '@/components/Blocks'
 import { SocialIcon } from '@/components/SocialIcon'
@@ -20,7 +20,7 @@ export default async function ContactPage() {
   const email = (settings?.email as string) || 'info@marsment.com'
   const phone = settings?.phone as string | undefined
   const address = settings?.address as string | undefined
-  const mapLink = settings?.mapLink as string | undefined
+  const mapLink = mapURL(settings?.mapLink)
   const socialLinks = settings?.socialLinks as { id?: string; label?: string; url?: string; icon?: string }[] | undefined
   const mapEmbedUrl = mapLink
     ? (() => {
