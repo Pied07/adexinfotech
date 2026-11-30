@@ -654,6 +654,9 @@ export interface SiteSetting {
   email?: string | null;
   phone?: string | null;
   address?: string | null;
+  /**
+   * Paste a Google Maps share or embed URL for this address.
+   */
   mapLink?: string | null;
   /**
    * Country code and number, digits only.
@@ -663,6 +666,9 @@ export interface SiteSetting {
     | {
         label: string;
         url: string;
+        /**
+         * Optional icon character or emoji shown beside this social link.
+         */
         icon?: string | null;
         id?: string | null;
       }[]
