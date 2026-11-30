@@ -654,6 +654,7 @@ export interface SiteSetting {
   email?: string | null;
   phone?: string | null;
   address?: string | null;
+  mapLink?: string | null;
   /**
    * Country code and number, digits only.
    */
@@ -662,6 +663,7 @@ export interface SiteSetting {
     | {
         label: string;
         url: string;
+        icon?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -881,12 +883,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   address?: T;
+  mapLink?: T;
   whatsappNumber?: T;
   socialLinks?:
     | T
     | {
         label?: T;
         url?: T;
+        icon?: T;
         id?: T;
       };
   footerNote?: T;

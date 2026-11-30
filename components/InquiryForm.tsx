@@ -37,20 +37,20 @@ export function InquiryForm({ services = [] }: { services?: { title: string }[] 
       <div className="form-grid">
         <label>
           <span>Your Full Name</span>
-          <input name="name" required placeholder="Alex Mercer" />
+          <input name="name" required placeholder="Please enter your full name" />
         </label>
         <label>
           <span>Email Address</span>
-          <input type="email" name="email" required placeholder="alex@company.com" />
+          <input type="email" name="email" required placeholder="Please enter your email" />
         </label>
         <label>
           <span>Contact Number</span>
-          <input name="phone" placeholder="+1 (555) 019-2834" />
+          <input name="phone" placeholder="Please enter your contact number" />
         </label>
         <label>
-          <span>Target Capability</span>
+          <span>Service</span>
           <select name="service" defaultValue="">
-            <option value="">Select a capability</option>
+            <option value="">Select a service</option>
             {services.map(({ title }) => (
               <option key={title} value={title}>
                 {title}

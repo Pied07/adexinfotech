@@ -4182,6 +4182,25 @@ button, input, textarea, select {
   gap: 12px;
 }
 
+.contact-map-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 220px;
+  margin-top: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-line);
+  border-radius: 10px;
+  background: #090D17;
+}
+
+.contact-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  border: 0;
+}
+
 .contact-method-card {
   display: flex;
   align-items: center;
@@ -5070,6 +5089,11 @@ button, input, textarea, select {
     grid-template-columns: 1fr;
     gap: 32px;
   }
+  .contact-map-wrap {
+    aspect-ratio: 4 / 3;
+    min-height: 200px;
+  }
+  .contact-map { min-height: 200px; }
   .purpose-grid {
     grid-template-columns: 1fr;
   }

@@ -20,6 +20,8 @@ export async function SiteShell({ children }: { children: ReactNode }) {
   const email = settings?.email || 'info@marsment.com'
   const phone = settings?.phone
   const address = settings?.address
+  const mapLink = settings?.mapLink
+  const socialLinks = settings?.socialLinks?.filter((item) => item.label && item.url) || []
   const whatsapp = settings?.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
 
   return (
@@ -174,9 +176,15 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             {address && (
               <div className="footer-contact-row">
                 <MapPin size={15} className="text-cyan" />
-                <span>{address}</span>
+                {mapLink ? <a href={mapLink} target="_blank" rel="noreferrer"><span>{address}</span></a> : <span>{address}</span>}
               </div>
             )}
+            {socialLinks.map((social) => (
+              <a key={social.id || social.url} href={social.url} className="footer-contact-row" target="_blank" rel="noreferrer">
+                {social.icon ? <span aria-hidden="true">{social.icon}</span> : <Sparkles size={15} className="text-cyan" />}
+                <span>{social.label}</span>
+              </a>
+            ))}
             <Link href="/contact" className="button button-mars-quote footer-cta">
               <span>Initiate Project</span>
               <ArrowUpRight size={14} aria-hidden="true" />

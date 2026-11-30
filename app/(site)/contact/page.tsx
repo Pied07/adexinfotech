@@ -19,6 +19,26 @@ export default async function ContactPage() {
   const email = (settings?.email as string) || 'info@marsment.com'
   const phone = settings?.phone as string | undefined
   const address = settings?.address as string | undefined
+  const mapLink = settings?.mapLink as string | undefined
+  const socialLinks = settings?.socialLinks as { id?: string; label?: string; url?: string; icon?: string }[] | undefined
+  const mapEmbedUrl = mapLink
+    ? (() => {
+        // Use a supplied Google Maps embed URL directly. For ordinary share or
+        // directions links, render a responsive Google map centered on the
+        // saved address (or use the map URL as a search fallback).
+        try {
+          const parsed = new URL(mapLink)
+          if (!['https:', 'http:'].includes(parsed.protocol)) return undefined
+          if (/google\.[^/]+\/maps\/embed/i.test(parsed.hostname + parsed.pathname)) return parsed.toString()
+          const coordinates = mapLink.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+            || mapLink.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)
+          const search = coordinates ? `${coordinates[1]},${coordinates[2]}` : address || mapLink
+          return `https://www.google.com/maps?q=${encodeURIComponent(search)}&output=embed`
+        } catch {
+          return undefined
+        }
+      })()
+    : undefined
 
   return (
     <main className="contact-page">
@@ -85,16 +105,40 @@ export default async function ContactPage() {
                   <div className="method-icon"><MapPin size={18} /></div>
                   <div className="method-info">
                     <small>BASE LOCATION</small>
-                    <b>{address}</b>
+                    {mapLink ? <a href={mapLink} target="_blank" rel="noreferrer"><b>{address}</b></a> : <b>{address}</b>}
                   </div>
+                  {mapLink && <ArrowUpRight size={16} className="method-arrow" />}
                 </div>
               )}
+              {socialLinks?.filter((social) => social.label && social.url).map((social) => (
+                <a className="contact-method-card" href={social.url} key={social.id || social.url} target="_blank" rel="noreferrer">
+                  <div className="method-icon">{social.icon || <Sparkles size={18} />}</div>
+                  <div className="method-info">
+                    <small>SOCIAL MEDIA</small>
+                    <b>{social.label}</b>
+                  </div>
+                  <ArrowUpRight size={16} className="method-arrow" />
+                </a>
+              ))}
             </div>
 
             <div className="response-guarantee-note">
               <Clock size={16} className="text-cyan" />
               <span>{(settings?.contactResponseGuarantee as string) || 'Standard response window: within 24 operational hours.'}</span>
             </div>
+
+            {mapEmbedUrl && (
+              <div className="contact-map-wrap">
+                <iframe
+                  className="contact-map"
+                  src={mapEmbedUrl}
+                  title={address ? `Map showing ${address}` : 'Business location map'}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            )}
           </div>
         </div>
 

@@ -22,6 +22,7 @@ export const SiteSettings: GlobalConfig = {
             { name: 'email', type: 'email' },
             { name: 'phone', type: 'text' },
             { name: 'address', type: 'textarea' },
+            { name: 'mapLink', type: 'text', label: 'Map link', admin: { description: 'Paste a Google Maps share or embed URL for this address.' } },
             { name: 'whatsappNumber', type: 'text', admin: { description: 'Country code and number, digits only.' } },
             {
               name: 'socialLinks',
@@ -29,6 +30,7 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { name: 'label', type: 'text', required: true },
                 { name: 'url', type: 'text', required: true },
+                { name: 'icon', type: 'text', admin: { description: 'Optional icon character or emoji shown beside this social link.' } },
               ],
             },
             { name: 'footerNote', type: 'text', defaultValue: 'EXPEDITION TO THE EXTRAORDINARY' },
