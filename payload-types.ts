@@ -655,7 +655,7 @@ export interface SiteSetting {
   phone?: string | null;
   address?: string | null;
   /**
-   * Paste a Google Maps share or embed URL for this address.
+   * Paste the Google Maps URL or the full iframe embed snippet from Google Maps.
    */
   mapLink?: string | null;
   /**

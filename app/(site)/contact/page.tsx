@@ -111,17 +111,21 @@ export default async function ContactPage() {
                   {mapLink && <ArrowUpRight size={16} className="method-arrow" />}
                 </div>
               )}
-              {socialLinks?.filter((social) => social.label && social.url).map((social) => (
-                <a className="contact-method-card" href={social.url} key={social.id || social.url} target="_blank" rel="noreferrer">
-                  <div className="method-icon"><SocialIcon name={social.icon || social.label} size={18} /></div>
-                  <div className="method-info">
-                    <small>SOCIAL MEDIA</small>
-                    <b>{social.label}</b>
-                  </div>
-                  <ArrowUpRight size={16} className="method-arrow" />
-                </a>
-              ))}
             </div>
+
+            {!!socialLinks?.length && (
+              <div className="contact-socials">
+                <span className="contact-socials-label">FOLLOW MARSMENT</span>
+                <div className="contact-social-links">
+                  {socialLinks.filter((social) => social.label && social.url).map((social) => (
+                    <a href={social.url} key={social.id || social.url} aria-label={`Follow us on ${social.label}`} target="_blank" rel="noreferrer">
+                      <SocialIcon name={social.icon || social.label} size={18} />
+                      <span>{social.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="response-guarantee-note">
               <Clock size={16} className="text-cyan" />

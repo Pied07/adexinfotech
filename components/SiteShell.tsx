@@ -180,18 +180,27 @@ export async function SiteShell({ children }: { children: ReactNode }) {
                 {mapLink ? <a href={mapLink} target="_blank" rel="noreferrer"><span>{address}</span></a> : <span>{address}</span>}
               </div>
             )}
-            {socialLinks.map((social) => (
-              <a key={social.id || social.url} href={social.url} className="footer-contact-row" target="_blank" rel="noreferrer">
-                <SocialIcon name={social.icon || social.label} size={16} />
-                <span>{social.label}</span>
-              </a>
-            ))}
             <Link href="/contact" className="button button-mars-quote footer-cta">
               <span>Initiate Project</span>
               <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </div>
         </div>
+
+        {socialLinks.length > 0 && (
+          <div className="container footer-social-row">
+            <h4>Follow {name}</h4>
+            <div className="footer-social-links">
+              {socialLinks.map((social) => (
+                <a key={social.id || social.url} href={social.url} className="footer-social-link" target="_blank" rel="noreferrer">
+                  <SocialIcon name={social.icon || social.label} size={17} />
+                  <span>{social.label}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="container footer-bottom">
           <div className="footer-copyright">
