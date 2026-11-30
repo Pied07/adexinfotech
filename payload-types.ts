@@ -667,7 +667,7 @@ export interface SiteSetting {
         label: string;
         url: string;
         /**
-         * Optional icon character or emoji shown beside this social link.
+         * Enter a platform name to show its icon. Recognized: Facebook, Instagram, LinkedIn, YouTube, Pinterest. Blank uses the social link label.
          */
         icon?: string | null;
         id?: string | null;

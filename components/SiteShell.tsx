@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ArrowUpRight, MessageCircle, Sparkles, Mail, Phone, MapPin } from 'lucide-react'
+import { ArrowUpRight, MessageCircle, Mail, Phone, MapPin } from 'lucide-react'
 import { getSettings, mediaURL, getServices } from '@/lib/cms'
 import { ScrollReveal } from '@/components/ScrollReveal'
 import { MobileNav } from '@/components/MobileNav'
@@ -10,6 +10,7 @@ import { PageTransition } from '@/components/PageTransition'
 import { RocketLaunchExperienceClient } from '@/components/RocketLaunchExperienceClient'
 import { ConditionalReplayButton } from '@/components/ConditionalReplayButton'
 import { FloatingWhatsApp } from '@/components/FloatingWhatsApp'
+import { SocialIcon } from '@/components/SocialIcon'
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   const settings = await getSettings()
@@ -181,7 +182,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             )}
             {socialLinks.map((social) => (
               <a key={social.id || social.url} href={social.url} className="footer-contact-row" target="_blank" rel="noreferrer">
-                {social.icon ? <span aria-hidden="true">{social.icon}</span> : <Sparkles size={15} className="text-cyan" />}
+                <SocialIcon name={social.icon || social.label} size={16} />
                 <span>{social.label}</span>
               </a>
             ))}

@@ -4848,6 +4848,20 @@ button, input, textarea, select {
   color: var(--text-body);
 }
 
+.social-icon-fallback {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(34, 211, 238, 0.18);
+  color: var(--cyan-accent);
+  font-size: 11px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
 .footer-contact-row:hover {
   color: #FFFFFF;
 }

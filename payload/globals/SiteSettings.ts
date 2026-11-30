@@ -30,7 +30,14 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { name: 'label', type: 'text', required: true },
                 { name: 'url', type: 'text', required: true },
-                { name: 'icon', type: 'text', admin: { description: 'Optional icon character or emoji shown beside this social link.' } },
+                {
+                  name: 'icon',
+                  type: 'text',
+                  admin: {
+                    placeholder: 'Facebook, Instagram, LinkedIn, YouTube, Pinterest',
+                    description: 'Enter a platform name to show its icon. Recognized: Facebook, Instagram, LinkedIn, YouTube, Pinterest. Blank uses the social link label.',
+                  },
+                },
               ],
             },
             { name: 'footerNote', type: 'text', defaultValue: 'EXPEDITION TO THE EXTRAORDINARY' },

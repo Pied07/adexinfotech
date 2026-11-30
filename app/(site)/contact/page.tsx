@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { getServices, getSettings, mediaURL } from '@/lib/cms'
 import { InquiryForm } from '@/components/InquiryForm'
 import { PageIntro } from '@/components/Blocks'
-import { Mail, Phone, MapPin, Clock, ArrowUpRight, ShieldCheck, Sparkles } from 'lucide-react'
+import { SocialIcon } from '@/components/SocialIcon'
+import { Mail, Phone, MapPin, Clock, ArrowUpRight } from 'lucide-react'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()
@@ -112,7 +113,7 @@ export default async function ContactPage() {
               )}
               {socialLinks?.filter((social) => social.label && social.url).map((social) => (
                 <a className="contact-method-card" href={social.url} key={social.id || social.url} target="_blank" rel="noreferrer">
-                  <div className="method-icon">{social.icon || <Sparkles size={18} />}</div>
+                  <div className="method-icon"><SocialIcon name={social.icon || social.label} size={18} /></div>
                   <div className="method-info">
                     <small>SOCIAL MEDIA</small>
                     <b>{social.label}</b>
