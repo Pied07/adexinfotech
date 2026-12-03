@@ -68,7 +68,7 @@ async function HomeBlogs() {
                                         {post.title}
                                     </h3>
 
-                                    <p className="mt-3 max-h-0 translate-y-6 overflow-hidden text-sm opacity-0 transition-all duration-500 ease-out group-hover:max-h-40 group-hover:translate-y-0 group-hover:opacity-100 md:text-base">
+                                    <p className="mt-3 max-h-0 translate-y-6 overflow-hidden text-sm opacity-0 text-muted transition-all duration-500 ease-out group-hover:max-h-40 group-hover:translate-y-0 group-hover:opacity-100 md:text-base">
                                         {post.excerpt}
                                     </p>
                                 </div>
