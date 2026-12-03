@@ -36,7 +36,7 @@ async function HomeBlogs() {
                         {posts.map((post, index) => (
                             <Link
                                 key={post.id}
-                                href={`/insights/${post.slug}`}
+                                href={`/insight/${post.slug}`}
                                 className={`blog-card group relative flex flex-col overflow-hidden rounded-2xl ${index === 0
                                         ? 'md:row-span-2 min-h-[400px] md:min-h-[500px]'
                                         : 'min-h-[240px]'
