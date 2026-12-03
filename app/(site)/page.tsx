@@ -8,6 +8,7 @@ import { HeroMarsGlobe } from '@/components/HeroMarsGlobe'
 import { CertificateBadges, type CertificateItem } from '@/components/CertificateBadges'
 import { getServices, getSettings, mediaURL } from '@/lib/cms'
 import { serviceSlug, starterServices } from '@/lib/starter-services'
+import HomeBlogs from '@/components/HomeBlogs'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()
@@ -35,62 +36,62 @@ export default async function Home() {
     Array.isArray(settings?.heroTickerItems) && settings.heroTickerItems.length
       ? (settings.heroTickerItems as Array<{ label?: string }>).map((t) => t.label || '').filter(Boolean)
       : [
-          'FULL-STACK ARCHITECTURE',
-          'SAAS SYSTEMS',
-          'AI & MACHINE LEARNING',
-          'PERFORMANCE MARKETING',
-          'SEARCH OPTIMIZATION',
-        ]
+        'FULL-STACK ARCHITECTURE',
+        'SAAS SYSTEMS',
+        'AI & MACHINE LEARNING',
+        'PERFORMANCE MARKETING',
+        'SEARCH OPTIMIZATION',
+      ]
 
   const introMetrics =
     Array.isArray(settings?.introMetrics) && settings.introMetrics.length
       ? (settings.introMetrics as Array<{ value?: number; suffix?: string; label?: string }>)
       : [
-          { value: 15, suffix: '+', label: 'Specialized Capabilities' },
-          { value: 100, suffix: '%', label: 'Custom Built Code' },
-          { value: 24, suffix: '/7', label: 'Mission Telemetry' },
-        ]
+        { value: 15, suffix: '+', label: 'Specialized Capabilities' },
+        { value: 100, suffix: '%', label: 'Custom Built Code' },
+        { value: 24, suffix: '/7', label: 'Mission Telemetry' },
+      ]
 
   const studioHighlights =
     Array.isArray(settings?.studioHighlights) && settings.studioHighlights.length
       ? (settings.studioHighlights as Array<{ title?: string; description?: string }>)
       : [
-          {
-            title: 'Zero Template Compromise',
-            description: 'Bespoke architectures precision-tailored to your exact business objectives.',
-          },
-          {
-            title: 'High Velocity Deployment',
-            description: 'Rapid iteration cycles that get your solution into orbit faster.',
-          },
-        ]
+        {
+          title: 'Zero Template Compromise',
+          description: 'Bespoke architectures precision-tailored to your exact business objectives.',
+        },
+        {
+          title: 'High Velocity Deployment',
+          description: 'Rapid iteration cycles that get your solution into orbit faster.',
+        },
+      ]
 
   const processStageIcons = [Compass, Layers, Rocket, Activity]
   const processStages =
     Array.isArray(settings?.processStages) && settings.processStages.length
       ? (settings.processStages as Array<{ step?: string; title?: string; description?: string }>)
       : [
-          {
-            step: 'STAGE 01',
-            title: 'Recon & Strategy',
-            description: 'We map competitive terrain, interrogate core requirements, and define rigorous technical telemetry before a single line of code is committed.',
-          },
-          {
-            step: 'STAGE 02',
-            title: 'Architecture & Design',
-            description: 'Systems are drafted with obsessive precision. We construct ergonomic UI systems, rock-solid database schemas, and lightning-fast user pathways.',
-          },
-          {
-            step: 'STAGE 03',
-            title: 'Propulsion & Build',
-            description: 'Our engineers synthesize full-stack solutions, integrate third-party APIs, configure secure infrastructure, and stress-test performance.',
-          },
-          {
-            step: 'STAGE 04',
-            title: 'Orbit & Expansion',
-            description: 'Flawless production launch followed by data-driven search optimization, paid media acceleration, and continuous feature evolution.',
-          },
-        ]
+        {
+          step: 'STAGE 01',
+          title: 'Recon & Strategy',
+          description: 'We map competitive terrain, interrogate core requirements, and define rigorous technical telemetry before a single line of code is committed.',
+        },
+        {
+          step: 'STAGE 02',
+          title: 'Architecture & Design',
+          description: 'Systems are drafted with obsessive precision. We construct ergonomic UI systems, rock-solid database schemas, and lightning-fast user pathways.',
+        },
+        {
+          step: 'STAGE 03',
+          title: 'Propulsion & Build',
+          description: 'Our engineers synthesize full-stack solutions, integrate third-party APIs, configure secure infrastructure, and stress-test performance.',
+        },
+        {
+          step: 'STAGE 04',
+          title: 'Orbit & Expansion',
+          description: 'Flawless production launch followed by data-driven search optimization, paid media acceleration, and continuous feature evolution.',
+        },
+      ]
 
   return (
     <main className="home-mars-page">
@@ -389,6 +390,9 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* Home Blogs Section */}
+      <HomeBlogs />
 
       {/* Global Call to Action */}
       <CTA />
