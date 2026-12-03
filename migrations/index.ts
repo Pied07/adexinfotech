@@ -5,6 +5,7 @@ import * as migration_20261126_153218_add_404_site_settings_fields from './20261
 import * as migration_20261128_180524_add_page_specific_seo_fields from './20261128_180524_add_page_specific_seo_fields';
 import * as migration_20261128_183714_add_privacy_terms_seo_fields from './20261128_183714_add_privacy_terms_seo_fields';
 import * as migration_20261130_120000_add_map_link_social_icon from './20261130_120000_add_map_link_social_icon';
+import * as migration_20261203_152038_add_testimonials from './20261203_152038_add_testimonials';
 
 export const migrations = [
   {
@@ -35,11 +36,16 @@ export const migrations = [
   {
     up: migration_20261128_183714_add_privacy_terms_seo_fields.up,
     down: migration_20261128_183714_add_privacy_terms_seo_fields.down,
-    name: '20261128_183714_add_privacy_terms_seo_fields'
+    name: '20261128_183714_add_privacy_terms_seo_fields',
   },
   {
     up: migration_20261130_120000_add_map_link_social_icon.up,
     down: migration_20261130_120000_add_map_link_social_icon.down,
     name: '20261130_120000_add_map_link_social_icon',
+  },
+  {
+    up: migration_20261203_152038_add_testimonials.up,
+    down: migration_20261203_152038_add_testimonials.down,
+    name: '20261203_152038_add_testimonials'
   },
 ];

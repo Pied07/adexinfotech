@@ -128,6 +128,15 @@ export async function getPosts(limit = 100) {
   }, [])
 }
 
+export async function getTestimonials(limit = 20) {
+  return withCmsTimeout(async () => {
+    const payload = await getCMS()
+    if (!payload) return []
+    const result = await payload.find({ collection: 'testimonials', where: { featured: { equals: true } }, limit, sort: '-createdAt' })
+    return result.docs
+  }, [])
+}
+
 export async function getPost(slug: string) {
   return withCmsTimeout(async () => {
     const payload = await getCMS()

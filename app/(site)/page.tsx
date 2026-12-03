@@ -6,9 +6,10 @@ import { HomeServicesCarousel } from '@/components/HomeServicesCarousel'
 import { AnimatedCounter } from '@/components/AnimatedCounter'
 import { HeroMarsGlobe } from '@/components/HeroMarsGlobe'
 import { CertificateBadges, type CertificateItem } from '@/components/CertificateBadges'
-import { getServices, getSettings, mediaURL } from '@/lib/cms'
+import { getServices, getSettings, getTestimonials, mediaURL } from '@/lib/cms'
 import { serviceSlug, starterServices } from '@/lib/starter-services'
 import HomeBlogs from '@/components/HomeBlogs'
+import { HomeTestimonials } from '@/components/HomeTestimonials'
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()
@@ -25,7 +26,7 @@ const serviceImages = [
 ]
 
 export default async function Home() {
-  const [rawSettings, cmsServices] = await Promise.all([getSettings(), getServices(15)])
+  const [rawSettings, cmsServices, testimonials] = await Promise.all([getSettings(), getServices(15), getTestimonials()])
   const settings = rawSettings as Record<string, unknown> | null
   const services = cmsServices.length ? cmsServices : starterServices.map((service) => ({ ...service, slug: serviceSlug(service.title) }))
   const name = (settings?.businessName as string) || process.env.NEXT_PUBLIC_BUSINESS_NAME || 'MARSMENT'
@@ -392,6 +393,7 @@ export default async function Home() {
       </section>
 
       {/* Home Blogs Section */}
+      <HomeTestimonials testimonials={testimonials.map((item) => ({ id: item.id, name: item.name, content: item.content, rating: item.rating }))} />
       <HomeBlogs />
 
       {/* Global Call to Action */}
