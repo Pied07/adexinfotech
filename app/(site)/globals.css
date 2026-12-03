@@ -4427,7 +4427,7 @@ button, input, textarea, select {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  transition: transform 0.5s, border-color 0.25s, box-shadow 0.25s;
 }
 
 .blog-card:hover {
