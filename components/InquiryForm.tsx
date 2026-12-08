@@ -1,3 +1,4 @@
+
 'use client'
 
 import { ArrowUpRight, LoaderCircle, CheckCircle2, AlertCircle } from 'lucide-react'
@@ -12,19 +13,27 @@ export function InquiryForm({ services = [] }: { services?: { title: string }[] 
 
   async function submit(formData: FormData) {
     if (inFlight.current) return
+
     inFlight.current = true
     setBusy(true)
     setState('')
     setIsSuccess(false)
 
     try {
-      const response = await fetch('/api/inquiries', { method: 'POST', body: formData })
-      if (!response.ok) throw new Error('Unable to send your inquiry right now.')
-      setState('Transmission received! Mission Control will contact you within 24 hours.')
+      const response = await fetch('/api/inquiries', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        throw new Error('Unable to send your inquiry right now.')
+      }
+
+      setState('Message sent successfully! We will contact you within 24 hours.')
       setIsSuccess(true)
       formRef.current?.reset()
     } catch {
-      setState('Transmission failed to relay. Please retry or contact us directly at info@marsment.com')
+      setState('Message could not be sent. Please try again or contact info@marsment.com.')
       setIsSuccess(false)
     } finally {
       inFlight.current = false
@@ -33,23 +42,32 @@ export function InquiryForm({ services = [] }: { services?: { title: string }[] 
   }
 
   return (
-    <form ref={formRef} id="inquiry-form" className="inquiry-form" action={submit} aria-busy={busy}>
+    <form
+      ref={formRef}
+      id="inquiry-form"
+      className="inquiry-form"
+      action={submit}
+      aria-busy={busy}
+    >
       <div className="form-grid">
         <label>
           <span>Your Full Name</span>
-          <input name="name" required placeholder="Please enter your full name" />
+          <input name="name" required placeholder="Please enter your full name" disabled={busy} />
         </label>
+
         <label>
           <span>Email Address</span>
-          <input type="email" name="email" required placeholder="Please enter your email" />
+          <input type="email" name="email" required placeholder="Please enter your email" disabled={busy} />
         </label>
+
         <label>
           <span>Contact Number</span>
-          <input name="phone" placeholder="Please enter your contact number" />
+          <input name="phone" placeholder="Please enter your contact number" disabled={busy} />
         </label>
+
         <label>
           <span>Service</span>
-          <select name="service" defaultValue="">
+          <select name="service" defaultValue="" disabled={busy}>
             <option value="">Select a service</option>
             {services.map(({ title }) => (
               <option key={title} value={title}>
@@ -58,22 +76,28 @@ export function InquiryForm({ services = [] }: { services?: { title: string }[] 
             ))}
           </select>
         </label>
+
         <label className="form-wide">
           <span>Project Brief & Objectives</span>
           <textarea
             name="message"
             required
             rows={4}
+            disabled={busy}
             placeholder="Tell us about your brand ambition, system requirements, goals or timeline..."
           />
         </label>
       </div>
 
-      <button type="submit" disabled={busy} className="button button-mars-quote form-submit-btn">
+      <button
+        type="submit"
+        disabled={busy}
+        className="button button-mars-quote form-submit-btn"
+      >
         {busy ? (
           <>
             <LoaderCircle className="inquiry-spinner" aria-hidden="true" />
-            <span>Establishing Link...</span>
+            <span>Sending Message...</span>
           </>
         ) : (
           <>
@@ -84,7 +108,11 @@ export function InquiryForm({ services = [] }: { services?: { title: string }[] 
       </button>
 
       {state && (
-        <div className={`form-status ${isSuccess ? 'status-success' : 'status-error'}`} role="status" aria-live="polite">
+        <div
+          className={`form-status ${isSuccess ? 'status-success' : 'status-error'}`}
+          role="status"
+          aria-live="polite"
+        >
           {isSuccess ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
           <span>{state}</span>
         </div>
