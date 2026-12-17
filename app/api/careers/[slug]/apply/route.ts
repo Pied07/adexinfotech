@@ -36,12 +36,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
   const discordForm = new FormData()
   const fields = [
+    { name: 'Position', value: job.title },
     { name: 'Applicant', value: name }, { name: 'Email', value: email },
     { name: 'Highest qualification', value: highestQualification }, { name: 'Notice period', value: noticePeriod },
     { name: 'Experience', value: experience }, { name: 'Location', value: location },
     { name: 'Cover letter', value: coverLetter || 'Not provided' },
   ].map((field) => ({ name: field.name, value: field.value.slice(0, 1024), inline: false }))
-  discordForm.set('payload_json', JSON.stringify({ username: 'Marsment Careers', embeds: [{ title: `Application: ${job.title}`.slice(0, 256), description: `**Position:** ${job.title}\n**Applicant:** ${name}`, color: 0xE8452C, fields, timestamp: new Date().toISOString() }] }))
+  discordForm.set('payload_json', JSON.stringify({
+    username: 'Marsment Careers',
+    allowed_mentions: { parse: [] },
+    content: `New career application for: ${job.title}`.slice(0, 180),
+    embeds: [{ title: 'New Career Application', color: 0xE8452C, fields, timestamp: new Date().toISOString() }],
+  }))
   if (resume instanceof File) {
     discordForm.set('files[0]', new Blob([await resume.arrayBuffer()], { type: resume.type }), resume.name.replace(/[\r\n]/g, '').slice(0, 180))
   }

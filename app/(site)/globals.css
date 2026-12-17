@@ -5868,3 +5868,5 @@ button, input, textarea, select {
 @media(max-width:760px){.careers-hero,.careers-hero-inner{min-height:0}.careers-hero-inner{grid-template-columns:minmax(0,1fr) minmax(230px,.75fr);gap:24px}.careers-hero-copy{padding:60px 0}.careers-hero-panel{padding:21px}}
 @media(max-width:560px){.careers-hero-inner{grid-template-columns:1fr;gap:0;padding-bottom:30px}.careers-hero-copy{padding:48px 0 25px}.careers-hero h1{font-size:clamp(48px,13vw,66px)}.careers-hero .section-subtitle{font-size:14px}.careers-hero-panel{justify-self:stretch;max-width:none}.careers-hero-count{margin-top:16px;font-size:58px}}
 .career-file-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.career-detail-layout-full{grid-template-columns:minmax(0,1fr)}
+.career-detail-hero h1{overflow-wrap:anywhere}
