@@ -42,8 +42,11 @@ export function MobileNav() {
           <Link href="/insights" onClick={closeMenu}>
             <span>04</span> Insights
           </Link>
+          <Link href="/careers" onClick={closeMenu}>
+            <span>05</span> Careers
+          </Link>
           <Link href="/contact" onClick={closeMenu}>
-            <span>05</span> Contact
+            <span>06</span> Contact
           </Link>
         </nav>
         <div className="mobile-cta-wrap">

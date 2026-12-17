@@ -91,6 +91,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             <Link href="/insights" className="nav-item">
               <span>Insights</span>
             </Link>
+            <Link href="/careers" className="nav-item"><span>Careers</span></Link>
             <Link href="/contact" className="nav-item">
               <span>Contact</span>
             </Link>
@@ -158,6 +159,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             <Link href="/about">About MARSMENT</Link>
             <Link href="/insights">Transmission Insights</Link>
             <Link href="/contact">Contact Mission Control</Link>
+            <Link href="/careers">Careers</Link>
             <Link href="/privacy-policy">Privacy Policy</Link>
             <Link href="/terms">Terms & Conditions</Link>
           </div>

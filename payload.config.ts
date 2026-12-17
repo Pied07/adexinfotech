@@ -10,6 +10,8 @@ import { Inquiries } from './payload/collections/Inquiries.ts'
 import { Testimonials } from './payload/collections/Testimonials.ts'
 import { Media } from './payload/collections/Media.ts'
 import { Users } from './payload/collections/Users.ts'
+import { Careers } from './payload/collections/Careers.ts'
+import { CareerApplications } from './payload/collections/CareerApplications.ts'
 import { SiteSettings } from './payload/globals/SiteSettings.ts'
 
 // Configure the PostgreSQL client before Payload initializes its connection pool.
@@ -32,7 +34,7 @@ const databaseConnectionString = (() => {
 
 export default buildConfig({
   admin: { user: 'users', importMap: { baseDir: process.cwd() } },
-  collections: [Users, Services, Posts, Inquiries, Testimonials, Media],
+  collections: [Users, Services, Posts, Inquiries, Testimonials, Media, Careers, CareerApplications],
   globals: [SiteSettings],
   plugins: process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
     ? [cloudinaryStorage({
