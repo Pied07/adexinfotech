@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Mail, MapPin, Sparkles } from 'lucide-react'
+import { richTextToPlainText } from '@/components/Blocks'
 import { getCareers, getSettings } from '@/lib/cms'
 
 export const metadata: Metadata = { title: 'Careers', description: 'Explore open roles and build what comes next with Marsment.' }
@@ -30,7 +31,7 @@ export default async function CareersPage() {
         <div className="career-card-top"><span className="career-card-icon"><BriefcaseBusiness size={19} /></span><ArrowUpRight size={18} className="career-card-arrow" /></div>
         <h3>{job.title}</h3>
         <div className="career-tags">{job.locationType && <span><MapPin size={13} />{job.locationType}</span>}{job.employmentType && <span>{job.employmentType}</span>}{job.opportunityType && <span>{job.opportunityType}</span>}</div>
-        {job.description && <p>{job.description.length > 170 ? `${job.description.slice(0, 167)}…` : job.description}</p>}
+        {job.description && (() => { const excerpt = richTextToPlainText(job.description); return excerpt ? <p>{excerpt.length > 170 ? `${excerpt.slice(0, 167)}…` : excerpt}</p> : null })()}
         <span className="career-card-link">Explore role <ArrowUpRight size={14} /></span>
       </Link>)}</div> : <div className="careers-empty"><Sparkles size={24} /><h3>No open roles right now</h3><p>We’re always looking for curious people. Check back soon for new opportunities.</p></div>}
     </section>

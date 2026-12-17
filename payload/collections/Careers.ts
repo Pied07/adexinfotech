@@ -8,7 +8,7 @@ export const Careers: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField({ useAsSlug: 'title' }),
-    { name: 'description', type: 'textarea' },
+    { name: 'description', type: 'richText', admin: { description: 'Write the full role description with formatted headings, paragraphs, and lists.' } },
     { name: 'locationType', type: 'select', options: [{ label: 'Remote', value: 'remote' }, { label: 'Hybrid', value: 'hybrid' }, { label: 'Office', value: 'office' }] },
     { name: 'employmentType', type: 'select', options: [{ label: 'Permanent', value: 'permanent' }, { label: 'Contract', value: 'contract' }] },
     { name: 'experience', type: 'text', admin: { description: 'For example: 2–4 years or Entry level' } },

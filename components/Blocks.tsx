@@ -62,6 +62,15 @@ export function richTextHasContent(value: unknown): boolean {
   return Object.values(node).some(richTextHasContent)
 }
 
+export function richTextToPlainText(value: unknown): string {
+  if (!value || typeof value !== 'object') return typeof value === 'string' ? value : ''
+  if (Array.isArray(value)) return value.map(richTextToPlainText).filter(Boolean).join(' ')
+  const node = value as Record<string, unknown>
+  if (typeof node.text === 'string') return node.text
+  if (Array.isArray(node.children)) return node.children.map(richTextToPlainText).filter(Boolean).join(' ')
+  return ''
+}
+
 export function RichText({ value, highlightQuotes = true }: { value: unknown; highlightQuotes?: boolean }) {
   if (!value || typeof value !== 'object') return null
   const root = (value as { root?: { children?: Array<Record<string, unknown>> } }).root

@@ -402,7 +402,24 @@ export interface Career {
    */
   generateSlug?: boolean | null;
   slug: string;
-  description?: string | null;
+  /**
+   * Write the full role description with formatted headings, paragraphs, and lists.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   locationType?: ('remote' | 'hybrid' | 'office') | null;
   employmentType?: ('permanent' | 'contract') | null;
   /**
