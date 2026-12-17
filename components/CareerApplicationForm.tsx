@@ -10,15 +10,16 @@ export function CareerApplicationForm({ slug }: { slug: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const formElement = event.currentTarget
     setBusy(true)
     setMessage('')
     try {
-      const response = await fetch(`/api/careers/${encodeURIComponent(slug)}/apply`, { method: 'POST', body: new FormData(event.currentTarget) })
+      const response = await fetch(`/api/careers/${encodeURIComponent(slug)}/apply`, { method: 'POST', body: new FormData(formElement) })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Your application could not be submitted.')
       setMessage('Application received. Thank you for your interest!')
       setResumeName('')
-      event.currentTarget.reset()
+      formElement.reset()
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Your application could not be submitted.')
     } finally {
