@@ -5870,3 +5870,6 @@ button, input, textarea, select {
 .career-file-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .career-detail-layout-full{grid-template-columns:minmax(0,1fr)}
 .career-detail-hero h1{overflow-wrap:anywhere}
+.career-facts{position:sticky;top:102px;align-self:start}
+.career-facts-apply{width:100%;margin-top:12px;padding:11px 14px;font-size:11px}
+@media(max-width:760px){.career-facts{position:static;align-self:auto}}

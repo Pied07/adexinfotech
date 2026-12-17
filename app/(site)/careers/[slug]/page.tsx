@@ -29,7 +29,7 @@ export default async function CareerDetailPage({ params }: Props) {
         <a className="button button-mars-quote" href="#apply">Apply for this role <ArrowUpRight size={15} /></a>
       </section>
       <div className={`career-detail-layout${details.length ? '' : ' career-detail-layout-full'}`}><article className="career-description"><span className="mars-eyebrow">THE ROLE</span><h2>Make an impact with us.</h2>{richTextHasContent(job.description) ? <div className="career-description-copy"><RichText value={job.description} /></div> : <p>We’re looking for someone ready to make meaningful work with our team. Apply to tell us more about yourself.</p>}</article>
-        {details.length > 0 && <aside className="career-facts" aria-label="Role details"><span className="mars-eyebrow">ROLE DETAILS</span>{details.map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}</aside>}
+        {details.length > 0 && <aside className="career-facts" aria-label="Role details"><span className="mars-eyebrow">ROLE DETAILS</span>{details.map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}<Link className="button button-mars-quote career-facts-apply" href="#apply">Apply for this role <ArrowUpRight size={14} /></Link></aside>}
       </div>
       <section className="career-apply" id="apply"><div className="career-apply-heading"><span className="mars-eyebrow">YOUR NEXT CHAPTER</span><h2>Apply for <span className="text-gradient-mars">{job.title}</span></h2><p>Share a few details with us. We’ll be in touch if there’s a fit.</p></div><CareerApplicationForm slug={slug} /></section>
     </div>
