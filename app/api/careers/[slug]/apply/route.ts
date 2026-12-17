@@ -19,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     return NextResponse.json({ error: 'Please complete all required fields.' }, { status: 400 })
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 })
+  if (!(resume instanceof File) || resume.size === 0) return NextResponse.json({ error: 'Please attach your resume to continue.' }, { status: 400 })
   if (resume instanceof File && resume.size > 8 * 1024 * 1024) return NextResponse.json({ error: 'Resume must be 8 MB or smaller.' }, { status: 400 })
   if (resume instanceof File && resume.size > 0 && !['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(resume.type)) {
     return NextResponse.json({ error: 'Resume must be a PDF, DOC, or DOCX file.' }, { status: 400 })
@@ -41,7 +42,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     { name: 'Cover letter', value: coverLetter || 'Not provided' },
   ].map((field) => ({ name: field.name, value: field.value.slice(0, 1024), inline: false }))
   discordForm.set('payload_json', JSON.stringify({ username: 'Marsment Careers', embeds: [{ title: `Application: ${job.title}`.slice(0, 256), description: `**Position:** ${job.title}\n**Applicant:** ${name}`, color: 0xE8452C, fields, timestamp: new Date().toISOString() }] }))
-  if (resume instanceof File && resume.size > 0) {
+  if (resume instanceof File) {
     discordForm.set('files[0]', new Blob([await resume.arrayBuffer()], { type: resume.type }), resume.name.replace(/[\r\n]/g, '').slice(0, 180))
   }
   try {
