@@ -3,7 +3,7 @@ import { slugField, type CollectionConfig } from 'payload'
 export const Careers: CollectionConfig = {
   slug: 'careers',
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'publicationStatus', 'locationType', 'employmentType', '_status', 'updatedAt'] },
-  access: { read: ({ req }) => req.user ? true : { and: [{ _status: { equals: 'published' } }, { publicationStatus: { equals: 'published' } }] } },
+  access: { read: ({ req }) => req.user ? true : { _status: { equals: 'published' }, publicationStatus: { equals: 'published' } } },
   versions: { drafts: true },
   fields: [
     { name: 'title', type: 'text', required: true },
