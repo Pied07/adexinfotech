@@ -113,7 +113,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(
       (career) =>
         career.slug &&
-        career.status === 'published'
+        career._status === 'published' &&
+        career.publicationStatus === 'published'
     )
     .map((career) => ({
       url: `${siteUrl}/careers/${career.slug}`,

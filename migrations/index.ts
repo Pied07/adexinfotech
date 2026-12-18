@@ -8,6 +8,7 @@ import * as migration_20261130_120000_add_map_link_social_icon from './20261130_
 import * as migration_20261203_152038_add_testimonials from './20261203_152038_add_testimonials';
 import * as migration_20261217_101750_add_careers from './20261217_101750_add_careers';
 import * as migration_20261217_105632_career_description_richtext from './20261217_105632_career_description_richtext';
+import * as migration_20261218_120000_add_career_status from './20261218_120000_add_career_status';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261217_105632_career_description_richtext.up,
     down: migration_20261217_105632_career_description_richtext.down,
     name: '20261217_105632_career_description_richtext'
+  },
+  {
+    up: migration_20261218_120000_add_career_status.up,
+    down: migration_20261218_120000_add_career_status.down,
+    name: '20261218_120000_add_career_status',
   },
 ];

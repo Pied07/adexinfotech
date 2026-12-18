@@ -123,7 +123,7 @@ export async function getCareers() {
   return withCmsTimeout(async () => {
     const payload = await getCMS()
     if (!payload) return []
-    const result = await payload.find({ collection: 'careers', where: { _status: { equals: 'published' } }, limit: 100, sort: '-updatedAt' })
+    const result = await payload.find({ collection: 'careers', where: { and: [{ _status: { equals: 'published' } }, { publicationStatus: { equals: 'published' } }] }, limit: 100, sort: '-updatedAt' })
     return result.docs
   }, [])
 }
@@ -132,7 +132,7 @@ export async function getCareer(slug: string) {
   return withCmsTimeout(async () => {
     const payload = await getCMS()
     if (!payload) return null
-    const result = await payload.find({ collection: 'careers', where: { slug: { equals: slug }, _status: { equals: 'published' } }, limit: 1 })
+    const result = await payload.find({ collection: 'careers', where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }, { publicationStatus: { equals: 'published' } }] }, limit: 1 })
     return result.docs[0] ?? null
   }, null)
 }

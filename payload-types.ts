@@ -397,6 +397,7 @@ export interface Testimonial {
 export interface Career {
   id: number;
   title: string;
+  publicationStatus: 'published' | 'unpublished';
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -714,6 +715,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface CareersSelect<T extends boolean = true> {
   title?: T;
+  publicationStatus?: T;
   generateSlug?: T;
   slug?: T;
   description?: T;
