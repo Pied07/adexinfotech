@@ -467,6 +467,7 @@ export function createEarthConcreteMaps() {
 
 export function createMarsRegolithMaps() {
   const size = 512
+  const heightField = new Float32Array(size * size)
   const albedo = document.createElement('canvas')
   albedo.width = size
   albedo.height = size
@@ -480,23 +481,42 @@ export function createMarsRegolithMaps() {
   const bImg = bCtx.createImageData(size, size)
 
   for (let y = 0; y < size; y++) {
+    const ay = (y / size) * Math.PI * 2
+    const sy = Math.sin(ay)
+    const cy = Math.cos(ay)
     for (let x = 0; x < size; x++) {
-      const u = x / size
-      const v = y / size
+      const ax = (x / size) * Math.PI * 2
+      const sx = Math.sin(ax)
+      const cx = Math.cos(ax)
 
-      // Wind-blown Martian ripples + coarse basalt gravel
-      const ripple = Math.sin(u * Math.PI * 16 + fbm3(u * 5, v * 5, 2.1, 3) * 4.5) * 0.5 + 0.5
-      const soil = fbm3(u * 6, v * 6, 4.4, 4)
-      const pebbles = fbm3(u * 26, v * 26, 8.2, 3)
+      // Seamless wind-blown desert sand ripples + organic soil dunes + fine sand grain
+      const warp = fbm3(cx * 2.1 + 1.4, cy * 2.1 - 0.8, sx * 1.6 + sy * 1.6, 3)
+      const ripple = Math.sin(ax * 14.0 + warp * 5.2 + Math.sin(ay * 2.0) * 1.2) * 0.5 + 0.5
+      const sharpRipple = Math.pow(ripple, 1.35)
+      const soil = fbm3(cx * 4.5 + 3.2, cy * 4.5 - 1.1, sx * 3.0 + sy * 3.0, 4)
+      const pebbles = fbm3(cx * 18.0 - sy * 4.0, cy * 18.0 + sx * 4.0, 8.2, 3)
+      const sandGrain = hash3(x * 1.15, y * 1.15, 5.7)
+      const fineSand = hash3(x * 2.3 + 11, y * 2.3 + 7, 2.9)
+      const grit = (sandGrain * 0.65 + fineSand * 0.35) - 0.5
+      const tinyStone = hash3(x * 0.65, y * 0.65, 13.1) > 0.972 ? 1.0 : 0.0
 
-      const basalt = Math.max(0, Math.min(1, (0.46 - soil) * 3.0))
-      let r = 166 + (ripple - 0.5) * 24 + (pebbles - 0.5) * 28
-      let g = 74 + (ripple - 0.5) * 14 + (pebbles - 0.5) * 16
-      let b = 42 + (ripple - 0.5) * 8 + (pebbles - 0.5) * 10
+      const h = sharpRipple * 0.36 + soil * 0.16 + pebbles * 0.24 + grit * 0.26 + tinyStone * 0.38
+      heightField[y * size + x] = h
 
-      r = r * (1 - basalt * 0.5) + 74 * (basalt * 0.5)
-      g = g * (1 - basalt * 0.5) + 38 * (basalt * 0.5)
-      b = b * (1 - basalt * 0.4) + 30 * (basalt * 0.4)
+      const basalt = Math.max(0, Math.min(1, (0.44 - soil) * 2.8))
+      let r = 174 + (sharpRipple - 0.5) * 32 + (pebbles - 0.5) * 26 + grit * 38
+      let g = 79 + (sharpRipple - 0.5) * 18 + (pebbles - 0.5) * 15 + grit * 24
+      let b = 44 + (sharpRipple - 0.5) * 11 + (pebbles - 0.5) * 9 + grit * 14
+
+      r = r * (1 - basalt * 0.52) + 68 * (basalt * 0.52)
+      g = g * (1 - basalt * 0.52) + 34 * (basalt * 0.52)
+      b = b * (1 - basalt * 0.42) + 27 * (basalt * 0.42)
+
+      if (tinyStone > 0) {
+        r *= 0.66
+        g *= 0.62
+        b *= 0.60
+      }
 
       const idx = (y * size + x) * 4
       aImg.data[idx] = Math.max(0, Math.min(255, r))
@@ -504,7 +524,7 @@ export function createMarsRegolithMaps() {
       aImg.data[idx + 2] = Math.max(0, Math.min(255, b))
       aImg.data[idx + 3] = 255
 
-      const bv = Math.max(0, Math.min(255, 100 + ripple * 70 + pebbles * 80))
+      const bv = Math.max(0, Math.min(255, 108 + (sharpRipple - 0.5) * 78 + (pebbles - 0.5) * 65 + grit * 75 + tinyStone * 55))
       bImg.data[idx] = bv
       bImg.data[idx + 1] = bv
       bImg.data[idx + 2] = bv
@@ -515,17 +535,58 @@ export function createMarsRegolithMaps() {
   aCtx.putImageData(aImg, 0, 0)
   bCtx.putImageData(bImg, 0, 0)
 
+  // Tangent-space normal map so raking Martian sunlight catches every sand grain and ripple crest
+  const normalCanvas = document.createElement('canvas')
+  normalCanvas.width = size
+  normalCanvas.height = size
+  const nCtx = normalCanvas.getContext('2d')!
+  const nImg = nCtx.createImageData(size, size)
+  const strength = 4.2
+  for (let y = 0; y < size; y++) {
+    const ym = (y - 1 + size) % size
+    const yp = (y + 1) % size
+    for (let x = 0; x < size; x++) {
+      const xm = (x - 1 + size) % size
+      const xp = (x + 1) % size
+      const hL = heightField[y * size + xm]
+      const hR = heightField[y * size + xp]
+      const hD = heightField[ym * size + x]
+      const hU = heightField[yp * size + x]
+      let nx = (hL - hR) * strength
+      let ny = (hD - hU) * strength
+      let nz = 1.0
+      const invLen = 1.0 / Math.hypot(nx, ny, nz)
+      nx *= invLen
+      ny *= invLen
+      nz *= invLen
+      const idx = (y * size + x) * 4
+      nImg.data[idx] = Math.floor((nx * 0.5 + 0.5) * 255)
+      nImg.data[idx + 1] = Math.floor((ny * 0.5 + 0.5) * 255)
+      nImg.data[idx + 2] = Math.floor((nz * 0.5 + 0.5) * 255)
+      nImg.data[idx + 3] = 255
+    }
+  }
+  nCtx.putImageData(nImg, 0, 0)
+
   const map = new THREE.CanvasTexture(albedo)
   map.colorSpace = THREE.SRGBColorSpace
   map.wrapS = THREE.RepeatWrapping
   map.wrapT = THREE.RepeatWrapping
-  map.repeat.set(28, 28)
+  map.repeat.set(52, 52)
+  map.anisotropy = 4
 
   const bumpMap = new THREE.CanvasTexture(bump)
   bumpMap.wrapS = THREE.RepeatWrapping
   bumpMap.wrapT = THREE.RepeatWrapping
-  bumpMap.repeat.set(28, 28)
+  bumpMap.repeat.set(52, 52)
+  bumpMap.anisotropy = 4
 
-  return { map, bumpMap }
+  const normalMap = new THREE.CanvasTexture(normalCanvas)
+  normalMap.wrapS = THREE.RepeatWrapping
+  normalMap.wrapT = THREE.RepeatWrapping
+  normalMap.repeat.set(52, 52)
+  normalMap.anisotropy = 4
+
+  return { map, bumpMap, normalMap }
 }
 

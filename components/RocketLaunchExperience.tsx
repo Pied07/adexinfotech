@@ -14,6 +14,23 @@ import {
   atmosphereVertexShader,
   atmosphereFragmentShader,
 } from '@/lib/mars3d'
+import {
+  createAlienSharedResources,
+  createAlienRig,
+  updateAlienLifeAnimation,
+  type AlienRig,
+} from '@/lib/marsAlien'
+import {
+  createGeologicalRockMaps,
+  createRoughEarthGroundMaps,
+  createRealisticWaterMaterial,
+  createSoftMistTexture,
+  createEarthGroundMist,
+  createMarsDustParticles,
+  createEarthWindSystem,
+  createEarthSunAndRays,
+  type WaterShaderUniforms,
+} from '@/lib/environmentRealism'
 
 export type FlightStage =
   | 'earth_pad'       // Realistic daytime launch facility: real photographic mountains, pine forest, concrete complex
@@ -192,58 +209,45 @@ function createEarthPanoramicTexture(): THREE.CanvasTexture {
   return tex
 }
 
-// 3. Real Panoramic Martian Canyon Backdrop (Jezero Crater)
+// 3. Photorealistic Martian Atmospheric Sky Backdrop (smooth sky gradient + wispy dust haze, real 3D mountains provide horizon!)
 function createMarsPanoramicTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
   canvas.width = 2048
   canvas.height = 1024
   const ctx = canvas.getContext('2d')
   if (ctx) {
-    // Martian Amber-Red Sky
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 700)
-    skyGrad.addColorStop(0, '#591307')
-    skyGrad.addColorStop(0.4, '#8b2515')
-    skyGrad.addColorStop(0.8, '#b84528')
-    skyGrad.addColorStop(1.0, '#d9532e')
+    // Authentic Martian dusty butterscotch-rust atmospheric scattering gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 1024)
+    skyGrad.addColorStop(0.0, '#4f1b10')
+    skyGrad.addColorStop(0.26, '#6e2817')
+    skyGrad.addColorStop(0.50, '#964023')
+    skyGrad.addColorStop(0.68, '#bd6037')
+    skyGrad.addColorStop(0.78, '#cf7648')
+    skyGrad.addColorStop(1.0, '#8d3a1f')
     ctx.fillStyle = skyGrad
     ctx.fillRect(0, 0, 2048, 1024)
 
-    // Distant Crater Rim Mesas (Layer 1)
-    ctx.fillStyle = '#3d0b04'
-    ctx.beginPath()
-    ctx.moveTo(0, 720)
-    for (let x = 0; x <= 2048; x += 32) {
-      const peak = Math.sin(x * 0.006) * 110 + Math.sin(x * 0.02) * 45
-      ctx.lineTo(x, 540 - peak)
+    // Subtle wispy high-altitude Martian dust & CO2 ice haze bands
+    for (let i = 0; i < 26; i++) {
+      const cx = (i * 173 + 40) % 2048
+      const cy = 260 + Math.sin(i * 1.7) * 140
+      const w = 220 + (i % 4) * 90
+      const h = 14 + (i % 3) * 10
+      const bandGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, w)
+      bandGrad.addColorStop(0.0, 'rgba(224, 148, 98, 0.12)')
+      bandGrad.addColorStop(0.6, 'rgba(196, 108, 66, 0.05)')
+      bandGrad.addColorStop(1.0, 'rgba(196, 108, 66, 0.0)')
+      ctx.fillStyle = bandGrad
+      ctx.beginPath()
+      ctx.ellipse(cx, cy, w, h, 0.02, 0, Math.PI * 2)
+      ctx.fill()
     }
-    ctx.lineTo(2048, 720)
-    ctx.closePath()
-    ctx.fill()
-
-    // Jagged Layered Canyon Cliffs (Layer 2)
-    ctx.fillStyle = '#6b1809'
-    ctx.beginPath()
-    ctx.moveTo(0, 750)
-    for (let x = 0; x <= 2048; x += 24) {
-      const peak = Math.sin(x * 0.01 + 2) * 140 + Math.cos(x * 0.025) * 60
-      ctx.lineTo(x, 590 - peak)
-    }
-    ctx.lineTo(2048, 750)
-    ctx.closePath()
-    ctx.fill()
-
-    // Martian Rust-Red Desert Soil Floor
-    const groundGrad = ctx.createLinearGradient(0, 730, 0, 1024)
-    groundGrad.addColorStop(0, '#85200e')
-    groundGrad.addColorStop(0.5, '#9e2b14')
-    groundGrad.addColorStop(1, '#521206')
-    ctx.fillStyle = groundGrad
-    ctx.fillRect(0, 735, 2048, 290)
   }
   const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
   tex.wrapS = THREE.RepeatWrapping
   tex.wrapT = THREE.ClampToEdgeWrapping
-  tex.anisotropy = 16
+  tex.anisotropy = 8
   tex.generateMipmaps = true
   tex.minFilter = THREE.LinearMipmapLinearFilter
   tex.magFilter = THREE.LinearFilter
@@ -1218,32 +1222,53 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
 
     // Scene & Camera
     const scene = new THREE.Scene()
-    const daySkyColor = new THREE.Color(0x8bbbf7)
+    const daySkyColor = new THREE.Color(0x9cbbe0)
+    const dayFogColor = new THREE.Color(0xc2d5e8)
     const spaceBlack = new THREE.Color(0x040711)
-    const marsSkyColor = new THREE.Color(0x591307)
-    const currentBg = new THREE.Color(0x8bbbf7)
-    const expFog = new THREE.FogExp2(0x9ec6f9, 0.0020)
+    const marsSkyColor = new THREE.Color(0x7c311a)
+    const marsFogColor = new THREE.Color(0x994225)
+    const currentBg = new THREE.Color(0x9cbbe0)
+    const expFog = new THREE.FogExp2(0xc2d5e8, 0.0046)
     scene.background = currentBg
     scene.fog = expFog
 
+    const isLowPerfDevice = window.innerWidth < 768
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 3500)
     camera.position.set(0, 14, 52)
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
     renderer.setSize(window.innerWidth, window.innerHeight)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isLowPerfDevice ? 1.5 : 2))
     renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.3
+    renderer.toneMappingExposure = 1.08
     renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
     container!.appendChild(renderer.domElement)
 
-    // Lighting (Realistic Daytime Sunlight)
-    const ambientLight = new THREE.AmbientLight(0xbae6fd, 1.6)
+    // Lighting (Physically Balanced Daytime Sunlight + Sky/Ground Bounce — no white washout)
+    const ambientLight = new THREE.AmbientLight(0x9bc4e8, 0.55)
     scene.add(ambientLight)
 
-    const sunLight = new THREE.DirectionalLight(0xfffaed, 3.5)
+    const earthHemiLight = new THREE.HemisphereLight(0xb8d4f2, 0x3b422e, 0.78)
+    scene.add(earthHemiLight)
+
+    const marsHemiLight = new THREE.HemisphereLight(0xe6986d, 0x522112, 0.0)
+    scene.add(marsHemiLight)
+
+    const sunLight = new THREE.DirectionalLight(0xfff4da, 2.65)
     sunLight.position.set(80, 140, 60)
     sunLight.castShadow = true
+    sunLight.shadow.mapSize.width = isLowPerfDevice ? 1024 : 2048
+    sunLight.shadow.mapSize.height = isLowPerfDevice ? 1024 : 2048
+    sunLight.shadow.camera.near = 20
+    sunLight.shadow.camera.far = 360
+    const shadowBound = 90
+    sunLight.shadow.camera.left = -shadowBound
+    sunLight.shadow.camera.right = shadowBound
+    sunLight.shadow.camera.top = shadowBound
+    sunLight.shadow.camera.bottom = -shadowBound
+    sunLight.shadow.bias = -0.0005
+    sunLight.shadow.normalBias = 0.04
     scene.add(sunLight)
 
     const moonSunLight = new THREE.DirectionalLight(0xffffff, 2.8)
@@ -1251,16 +1276,16 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     scene.add(moonSunLight)
 
     // Dedicated Photorealistic Lights for Rocket & Mars
-    const rocketFrontLight = new THREE.DirectionalLight(0xffffff, 2.6)
+    const rocketFrontLight = new THREE.DirectionalLight(0xffffff, 1.55)
     rocketFrontLight.position.set(12, 35, 55)
     scene.add(rocketFrontLight)
 
-    const rocketRimLight = new THREE.DirectionalLight(0x22d3ee, 1.8)
+    const rocketRimLight = new THREE.DirectionalLight(0x22d3ee, 1.25)
     rocketRimLight.position.set(-35, 25, -20)
     scene.add(rocketRimLight)
 
-    const marsSunLight = new THREE.DirectionalLight(0xfffaed, 3.2)
-    marsSunLight.position.set(120, 50, -160)
+    const marsSunLight = new THREE.DirectionalLight(0xffecd1, 3.35)
+    marsSunLight.position.set(120, 56, -160)
     scene.add(marsSunLight)
 
     const engineLight = new THREE.PointLight(0xe8452c, 0, 50)
@@ -1533,36 +1558,68 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     // Multi-biome helper: < 0.48 = Lush Meadow Grass, 0.48..0.66 = Rocky Slate/Granite, >= 0.66 = Alpine Snow
     const getEarthBiome = (x: number, z: number) => fbm3(x * 0.022 + 1.4, 0.3, z * 0.022 - 0.9, 3)
 
-    // Subtle multi-biome ground plane with vertex colors (grass spots, rock/soil ground, snow) + bump detail
-    const groundGeo = new THREE.PlaneGeometry(360, 360, 28, 28)
+    // Subtle multi-biome rough earthy ground plane with high-detail soil/gravel/moss PBR texture
+    const roughGroundPBR = createRoughEarthGroundMaps()
+    const groundSegs = isLowPerfDevice ? 52 : 84
+    const groundGeo = new THREE.PlaneGeometry(360, 360, groundSegs, groundSegs)
     groundGeo.rotateX(-Math.PI / 2)
     const gPos = groundGeo.attributes.position
     const gColors = new Float32Array(gPos.count * 3)
+    // Define lake/pond locations before terrain generation so we can carve natural shallow basins for them
+    const ponds = [
+      { x: -30, z: 24, r: 8.5 },
+      { x: 32, z: 22, r: 7.2 },
+      { x: -25, z: -32, r: 9.0 },
+      { x: 48, z: -22, r: 12.5 },
+      { x: -58, z: -8, r: 11.2 },
+      { x: 8, z: -56, r: 14.0 },
+      { x: 64, z: 36, r: 10.5 },
+    ]
     for (let i = 0; i < gPos.count; i++) {
       const vx = gPos.getX(i)
       const vz = gPos.getZ(i)
       const dist = Math.hypot(vx, vz)
       const b = getEarthBiome(vx, vz)
-      // Gentle natural terrain undulation outside the launch apron
-      const hill = dist > 26 ? Math.min(1, (dist - 26) / 30) * (b - 0.42) * 2.4 : 0
+      const microBump = fbm3(vx * 0.08 + 2.3, 0.4, vz * 0.08 - 1.5, 3)
+      // Gentle natural terrain undulation & valley slopes outside the launch apron
+      let hill = dist > 26 ? Math.min(1, (dist - 26) / 34) * ((b - 0.42) * 3.8 + (microBump - 0.5) * 1.4) : 0
+      // Carve a smooth natural basin where every pond sits so water is cleanly recessed
+      let pondBlend = 0
+      for (let pi = 0; pi < ponds.length; pi++) {
+        const pd = Math.hypot(vx - ponds[pi].x, vz - ponds[pi].z)
+        const rim = ponds[pi].r * 1.45
+        if (pd < rim) {
+          const k = 1 - pd / rim
+          const smoothK = k * k * (3 - 2 * k)
+          hill = hill * (1 - smoothK) - smoothK * 0.55
+          pondBlend = Math.max(pondBlend, smoothK)
+        }
+      }
       gPos.setY(i, -2 + hill)
 
-      if (b < 0.38) {
-        // Lush meadow green & dark soil spots
-        gColors[i * 3] = 0.16
-        gColors[i * 3 + 1] = 0.29
-        gColors[i * 3 + 2] = 0.08
-      } else if (b < 0.62) {
-        // Rich weathered rocky slate/earth ground
-        const t = (b - 0.38) / 0.24
-        gColors[i * 3] = 0.26 + t * 0.14
-        gColors[i * 3 + 1] = 0.24 + t * 0.12
-        gColors[i * 3 + 2] = 0.21 + t * 0.13
+      if (b < 0.42) {
+        // Rich deep meadow moss & damp earth
+        const t = b / 0.42
+        gColors[i * 3] = 0.58 + t * 0.14
+        gColors[i * 3 + 1] = 0.72 + t * 0.08
+        gColors[i * 3 + 2] = 0.46 + t * 0.10
+      } else if (b < 0.68) {
+        // Rugged rocky dirt / weathered soil & gravel
+        const t = (b - 0.42) / 0.26
+        gColors[i * 3] = 0.74 + t * 0.10
+        gColors[i * 3 + 1] = 0.68 + t * 0.08
+        gColors[i * 3 + 2] = 0.58 + t * 0.08
       } else {
-        // Crisp alpine snow with cool shadow undertone
-        gColors[i * 3] = 0.84
-        gColors[i * 3 + 1] = 0.89
-        gColors[i * 3 + 2] = 0.96
+        // Cool rocky alpine scree (no bleached white sheet in foreground!)
+        const t = Math.min(1, (b - 0.68) / 0.32)
+        gColors[i * 3] = 0.72 + t * 0.14
+        gColors[i * 3 + 1] = 0.70 + t * 0.12
+        gColors[i * 3 + 2] = 0.66 + t * 0.14
+      }
+      if (pondBlend > 0) {
+        gColors[i * 3] = gColors[i * 3] * (1 - pondBlend * 0.45) + 0.36 * (pondBlend * 0.45)
+        gColors[i * 3 + 1] = gColors[i * 3 + 1] * (1 - pondBlend * 0.45) + 0.34 * (pondBlend * 0.45)
+        gColors[i * 3 + 2] = gColors[i * 3 + 2] * (1 - pondBlend * 0.45) + 0.25 * (pondBlend * 0.45)
       }
     }
     groundGeo.setAttribute('color', new THREE.BufferAttribute(gColors, 3))
@@ -1571,11 +1628,13 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     const groundMesh = new THREE.Mesh(
       groundGeo,
       new THREE.MeshStandardMaterial({
+        map: roughGroundPBR.map,
+        normalMap: roughGroundPBR.normalMap,
+        normalScale: new THREE.Vector2(1.75, 1.75),
+        roughnessMap: roughGroundPBR.roughnessMap,
         vertexColors: true,
-        bumpMap: earthConcrete.bumpMap,
-        bumpScale: 0.28,
-        roughness: 0.94,
-        metalness: 0.02,
+        roughness: 0.98,
+        metalness: 0.01,
       })
     )
     groundMesh.receiveShadow = true
@@ -1596,32 +1655,39 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     concreteApron.receiveShadow = true
     earthSceneGroup.add(concreteApron)
 
-    // B1a. Realistic Small Water Ponds Nearby (with organic shoreline, pebbles & reflective water)
-    const ponds = [
-      { x: -30, z: 24, r: 8.5 },
-      { x: 32, z: 22, r: 7.2 },
-      { x: -25, z: -32, r: 9.0 },
-    ]
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x1a6e91,
-      roughness: 0.08,
-      metalness: 0.72,
-      transparent: true,
-      opacity: 0.9,
-    })
+    // B1a. Photorealistic Animated Water Ponds (recessed basins + natural rocky pebble shorelines)
+    const pondWaterUniforms: WaterShaderUniforms[] = []
+    const pondWaterMaterials: THREE.ShaderMaterial[] = []
+    const sunDirNorm = sunLight.position.clone().normalize()
     const pondBedMat = new THREE.MeshStandardMaterial({
-      color: 0x102a36,
-      roughness: 0.95,
-      metalness: 0.05,
+      color: 0x1a221d,
+      roughness: 0.98,
+      metalness: 0.02,
     })
     const pondBankMat = new THREE.MeshStandardMaterial({
-      color: 0x4b4237,
-      roughness: 0.96,
-      metalness: 0.02,
+      color: 0x3b3328,
+      roughness: 0.97,
+      metalness: 0.01,
+    })
+    const shoreStoneGeo = new THREE.IcosahedronGeometry(0.55, 1)
+    const ssPos = shoreStoneGeo.attributes.position
+    for (let v = 0; v < ssPos.count; v++) {
+      const px = ssPos.getX(v)
+      const py = ssPos.getY(v)
+      const pz = ssPos.getZ(v)
+      const d = 0.78 + fbm3(px * 1.4 + 2.1, py * 1.4, pz * 1.4, 2) * 0.42
+      ssPos.setXYZ(v, px * d * 1.15, py * d * 0.58, pz * d)
+    }
+    shoreStoneGeo.computeVertexNormals()
+    const shoreStoneMat = new THREE.MeshStandardMaterial({
+      color: 0x565249,
+      roughness: 0.92,
+      metalness: 0.03,
     })
     for (const p of ponds) {
       const pondGroup = new THREE.Group()
-      const waterGeo = new THREE.CircleGeometry(p.r, 28)
+      const waterSegs = isLowPerfDevice ? 32 : 48
+      const waterGeo = new THREE.CircleGeometry(p.r, waterSegs)
       const wPos = waterGeo.attributes.position
       for (let v = 1; v < wPos.count; v++) {
         const vx = wPos.getX(v)
@@ -1632,24 +1698,42 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       waterGeo.computeVertexNormals()
 
       const bankGeo = waterGeo.clone()
-      bankGeo.scale(1.14, 1.14, 1)
+      bankGeo.scale(1.12, 1.12, 1)
 
       const bank = new THREE.Mesh(bankGeo, pondBankMat)
       bank.rotation.x = -Math.PI / 2
-      bank.position.y = -1.97
+      bank.position.y = -2.26
       bank.receiveShadow = true
       pondGroup.add(bank)
 
       const bed = new THREE.Mesh(waterGeo, pondBedMat)
       bed.rotation.x = -Math.PI / 2
-      bed.position.y = -1.94
+      bed.position.y = -2.22
       pondGroup.add(bed)
 
-      const water = new THREE.Mesh(waterGeo, waterMat)
+      const { material: pondWaterMat, uniforms: wUniforms } = createRealisticWaterMaterial(p.r * 1.08, sunDirNorm)
+      pondWaterMaterials.push(pondWaterMat)
+      pondWaterUniforms.push(wUniforms)
+
+      const water = new THREE.Mesh(waterGeo, pondWaterMat)
       water.rotation.x = -Math.PI / 2
-      water.position.y = -1.88
-      water.receiveShadow = true
+      water.position.y = -2.06
       pondGroup.add(water)
+
+      // Natural varied shoreline stones & pebbles tucked seamlessly along the bank
+      const stoneCount = isLowPerfDevice ? 14 : 24
+      for (let si = 0; si < stoneCount; si++) {
+        const a = (si / stoneCount) * Math.PI * 2 + Math.sin(si * 3.7 + p.x) * 0.14
+        const wob = 0.86 + 0.22 * Math.sin(a * 3 + p.x)
+        const rad = p.r * wob * (0.94 + Math.sin(si * 5.3) * 0.10)
+        const st = new THREE.Mesh(shoreStoneGeo, shoreStoneMat)
+        const sc = 0.55 + Math.abs(Math.sin(si * 2.9 + p.z)) * 1.05
+        st.scale.set(sc * 1.2, sc * 0.65, sc)
+        st.position.set(Math.cos(a) * rad, -2.05 + sc * 0.12, Math.sin(a) * rad)
+        st.rotation.set(si * 0.3, si * 1.7, si * 0.2)
+        st.receiveShadow = true
+        pondGroup.add(st)
+      }
 
       pondGroup.position.set(p.x, 0, p.z)
       earthSceneGroup.add(pondGroup)
@@ -1697,13 +1781,27 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     }
 
     const grassGeo = createGrassTuftGeo()
+    const grassWindUniform = { value: 0 }
     const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x82c944,
+      color: 0x6ea63a,
       vertexColors: true,
       roughness: 0.94,
       metalness: 0.0,
       side: THREE.DoubleSide,
     })
+    grassMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uWindTime = grassWindUniform
+      shader.vertexShader = 'uniform float uWindTime;\n' + shader.vertexShader
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float bladeH = clamp(position.y / 1.4, 0.0, 1.0);
+        float swayPhase = uWindTime * 2.1 + instanceMatrix[3][0] * 0.28 + instanceMatrix[3][2] * 0.21;
+        float gust = 0.7 + 0.5 * sin(uWindTime * 0.65);
+        transformed.x += sin(swayPhase) * 0.26 * bladeH * bladeH * gust;
+        transformed.z += cos(swayPhase * 0.78) * 0.11 * bladeH * bladeH * gust;`
+      )
+    }
     // Just 5 thick clusters of grass (fast load + clean natural look)
     const grassClusters = [
       { x: -23, z: 16, r: 4.5 },
@@ -1864,80 +1962,97 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     }
 
     // B2. Photorealistic Two-Tier Mountain Ranges:
-    // Tier 1 (Nearest): Seamless Pixel-Procedural Craggy Rocky Brown Mountain Range
-    const rockTexCanvas = document.createElement('canvas')
-    rockTexCanvas.width = 256
-    rockTexCanvas.height = 256
-    const rtCtx = rockTexCanvas.getContext('2d')!
-    const rockImg = rtCtx.createImageData(256, 256)
-    const rData = rockImg.data
-    for (let y = 0; y < 256; y++) {
-      const ay = (y / 256) * Math.PI * 2
-      const sy = Math.sin(ay)
-      const cy = Math.cos(ay)
-      for (let x = 0; x < 256; x++) {
-        const ax = (x / 256) * Math.PI * 2
-        const sx = Math.sin(ax)
-        const cx = Math.cos(ax)
-        // Seamless periodic 3D noise (zero UV tile seams) + balanced isotropic rock grain
-        const macro = fbm3(cx * 2.2 + 1.3, cy * 2.2 + 0.7, sx * 1.6 + sy * 1.6, 4)
-        const detail = fbm3(cx * 5.5 - sx * 2.5, cy * 5.5 + sy * 2.5, 3.1, 3)
-        const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1
-        const crack = Math.abs(detail - 0.5) < 0.032 ? 0.72 : 1.0
-        const v = (0.54 + macro * 0.36 + detail * 0.24 + (grain - 0.5) * 0.14) * crack
-        const idx = (y * 256 + x) * 4
-        rData[idx] = Math.min(255, Math.floor(118 * v))
-        rData[idx + 1] = Math.min(255, Math.floor(88 * v))
-        rData[idx + 2] = Math.min(255, Math.floor(66 * v))
-        rData[idx + 3] = 255
-      }
-    }
-    rtCtx.putImageData(rockImg, 0, 0)
-    const rockyCliffTex = new THREE.CanvasTexture(rockTexCanvas)
-    rockyCliffTex.colorSpace = THREE.SRGBColorSpace
-    rockyCliffTex.wrapS = THREE.RepeatWrapping
-    rockyCliffTex.wrapT = THREE.RepeatWrapping
-    rockyCliffTex.repeat.set(22, 8)
+    // Tier 1 (Nearest): Seamless 512x512 PBR Stratified Rocky Mountain Range
+    const rockPBR = createGeologicalRockMaps()
 
-    const rockyMtnGeo = new THREE.RingGeometry(132, 228, 160, 28)
+    const rmRadSegs = isLowPerfDevice ? 128 : 200
+    const rmRingSegs = isLowPerfDevice ? 22 : 34
+    const rockyMtnGeo = new THREE.RingGeometry(132, 228, rmRadSegs, rmRingSegs)
     rockyMtnGeo.rotateX(-Math.PI / 2)
     const rmPos = rockyMtnGeo.attributes.position
     const rmColors = new Float32Array(rmPos.count * 3)
+    const rmElev = new Float32Array(rmPos.count)
     for (let i = 0; i < rmPos.count; i++) {
       const vx = rmPos.getX(i)
       const vz = rmPos.getZ(i)
       const dist = Math.hypot(vx, vz)
+      const az = Math.atan2(vz, vx)
       const t = Math.max(0, Math.min(1, (dist - 134) / 86))
-      const ridgeBase = fbm3(vx * 0.015 + 3.1, 0.5, vz * 0.015 - 1.7, 4)
-      const sharpRidge = 1 - Math.abs(fbm3(vx * 0.034 - 1.4, 0.4, vz * 0.034 + 2.2, 3) - 0.5) * 2
-      const fineCrag = fbm3(vx * 0.085, 0.2, vz * 0.085, 2)
-      const peak = Math.sin(t * Math.PI * 0.92) * (6 + ridgeBase * 22 + Math.pow(sharpRidge, 1.35) * 26 + fineCrag * 7)
-      rmPos.setY(i, -2 + peak)
+      // Sweeping deep valleys & open mountain passes (4-5 dramatic gaps around horizon)
+      const valleyWave = Math.sin(az * 4.0 + 0.55) * 0.55 + Math.cos(az * 3.0 - 1.1) * 0.45
+      const valleyMask = Math.max(0.08, Math.min(1.0, (valleyWave + 0.62) * 0.92))
+      // Domain-warped ridge noise for natural geological valleys & erosion gullies
+      const warpX = vx + (fbm3(vx * 0.012, 0.3, vz * 0.012, 2) - 0.5) * 32
+      const warpZ = vz + (fbm3(vx * 0.012 + 4.1, 0.7, vz * 0.012 - 2.3, 2) - 0.5) * 32
+      const ridgeBase = fbm3(warpX * 0.014 + 3.1, 0.5, warpZ * 0.014 - 1.7, 5)
+      const sharpRidge = 1 - Math.abs(fbm3(warpX * 0.032 - 1.4, 0.4, warpZ * 0.032 + 2.2, 4) - 0.5) * 2
+      const gully = 1 - Math.abs(fbm3(vx * 0.058 + 1.8, 0.1, vz * 0.058 - 0.9, 3) - 0.5) * 2
+      const fineCrag = fbm3(vx * 0.09, 0.2, vz * 0.09, 2)
+      const env = Math.sin(t * Math.PI * 0.92)
+      const rawPeak = 4 + ridgeBase * 30 + Math.pow(sharpRidge, 1.55) * 38 + Math.pow(gully, 1.8) * 7 + fineCrag * 6
+      const peak = env * rawPeak * valleyMask
+      rmPos.setY(i, -2.5 + peak)
+      rmElev[i] = peak
+    }
+    rockyMtnGeo.computeVertexNormals()
+    const rmNorm = rockyMtnGeo.attributes.normal
+    for (let i = 0; i < rmPos.count; i++) {
+      const vx = rmPos.getX(i)
+      const vz = rmPos.getZ(i)
+      const peak = rmElev[i]
+      const slope = 1 - Math.max(0, Math.min(1, rmNorm.getY(i)))
+      const fine = fbm3(vx * 0.075, 0.4, vz * 0.075, 2)
+      const crevice = 0.50 + (1 - slope) * 0.42
 
-      // Natural rock talus & crevice shading + subtle snow pockets on upper peaks
-      const crevice = 0.62 + sharpRidge * 0.45
-      const snowPocket = Math.max(0, Math.min(1, (peak - 29 + (fineCrag - 0.5) * 8) / 8)) * 0.78
-      const br = (0.78 + fineCrag * 0.24) * crevice
-      const bg = (0.72 + fineCrag * 0.22) * crevice
-      const bb = (0.68 + fineCrag * 0.20) * crevice
-      rmColors[i * 3] = br * (1 - snowPocket) + 0.94 * snowPocket
-      rmColors[i * 3 + 1] = bg * (1 - snowPocket) + 0.96 * snowPocket
-      rmColors[i * 3 + 2] = bb * (1 - snowPocket) + 0.99 * snowPocket
+      // Rich deep pine-moss & dark soil inside valleys and lower slopes
+      const mossMask = Math.max(0, Math.min(1, (1 - peak / 22) * (1 - slope * 1.9))) * 0.78
+      // Snow accumulates on higher, gentler ledges & ridges (not sheer cliff faces)
+      const snowPocket = Math.max(0, Math.min(1, (peak - 32 + (fine - 0.5) * 8 - slope * 16) / 10)) * 0.88
+
+      let r = (0.58 + fine * 0.18) * crevice
+      let g = (0.55 + fine * 0.16) * crevice
+      let b = (0.54 + fine * 0.16) * crevice
+      r = r * (1 - mossMask) + 0.20 * mossMask
+      g = g * (1 - mossMask) + 0.28 * mossMask
+      b = b * (1 - mossMask) + 0.16 * mossMask
+
+      rmColors[i * 3] = r * (1 - snowPocket) + 0.88 * snowPocket
+      rmColors[i * 3 + 1] = g * (1 - snowPocket) + 0.92 * snowPocket
+      rmColors[i * 3 + 2] = b * (1 - snowPocket) + 0.97 * snowPocket
     }
     rockyMtnGeo.setAttribute('color', new THREE.BufferAttribute(rmColors, 3))
-    rockyMtnGeo.computeVertexNormals()
     const rockyMtnMesh = new THREE.Mesh(
       rockyMtnGeo,
       new THREE.MeshStandardMaterial({
-        map: rockyCliffTex,
+        map: rockPBR.map,
+        normalMap: rockPBR.normalMap,
+        normalScale: new THREE.Vector2(1.45, 1.45),
+        roughnessMap: rockPBR.roughnessMap,
         vertexColors: true,
-        bumpMap: rockyCliffTex,
-        bumpScale: 1.0,
         roughness: 0.96,
-        metalness: 0.02,
+        metalness: 0.01,
       })
     )
+    rockyMtnMesh.receiveShadow = true
     earthSceneGroup.add(rockyMtnMesh)
+
+    // Soft low-lying atmospheric mist drifting along the mountain base & horizon
+    const mistTex = createSoftMistTexture()
+    const earthMist = createEarthGroundMist(mistTex, isLowPerfDevice)
+    earthSceneGroup.add(earthMist.group)
+
+    // Visible Earth wind streaks + sunlit drifting airborne motes
+    const earthWind = createEarthWindSystem(mistTex, isLowPerfDevice)
+    earthSceneGroup.add(earthWind.group)
+
+    // Visible golden sun disc, atmospheric corona & angled volumetric sunbeams
+    const earthSun = createEarthSunAndRays()
+    earthSceneGroup.add(earthSun.group)
+    const visibleSunDir = earthSun.sunPosition.clone().normalize()
+    for (let wi = 0; wi < pondWaterUniforms.length; wi++) {
+      pondWaterUniforms[wi].uSunDir.value.copy(visibleSunDir)
+    }
+    const earthTrees: Array<{ group: THREE.Group; baseRotZ: number; phase: number }> = []
 
     // Photorealistic Taller Distant Forest Canopy Belt at the Rocky Mountain Base
     const fCanvas = document.createElement('canvas')
@@ -1984,46 +2099,63 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     forestHorizonTex.wrapS = THREE.RepeatWrapping
     forestHorizonTex.repeat.set(5, 1)
     const forestSilhouetteMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(129, 129, 24, 64, 1, true),
+      new THREE.CylinderGeometry(132, 132, 15, 64, 1, true),
       new THREE.MeshStandardMaterial({
         map: forestHorizonTex,
-        alphaTest: 0.3,
+        color: 0x5c7054,
+        alphaTest: 0.25,
         transparent: true,
-        roughness: 0.95,
-        metalness: 0.01,
+        opacity: 0.82,
+        roughness: 0.98,
+        metalness: 0.0,
         side: THREE.DoubleSide,
       })
     )
-    forestSilhouetteMesh.position.y = 9.0
+    forestSilhouetteMesh.position.y = 4.2
     earthSceneGroup.add(forestSilhouetteMesh)
 
-    // Tier 2 (Further): High Alpine Snowy Mountain Range behind the Rocky Brown Range
-    const snowyMtnGeo = new THREE.RingGeometry(208, 325, 72, 10)
+    // Tier 2 (Further): Photorealistic High Alpine Snowy Mountain Range (smooth eroded ridges, slope-based snow)
+    const smRadSegs = isLowPerfDevice ? 96 : 168
+    const smRingSegs = isLowPerfDevice ? 18 : 28
+    const snowyMtnGeo = new THREE.RingGeometry(208, 330, smRadSegs, smRingSegs)
     snowyMtnGeo.rotateX(-Math.PI / 2)
     const smPos = snowyMtnGeo.attributes.position
     const smColors = new Float32Array(smPos.count * 3)
+    const smElev = new Float32Array(smPos.count)
     for (let i = 0; i < smPos.count; i++) {
       const vx = smPos.getX(i)
       const vz = smPos.getZ(i)
       const dist = Math.hypot(vx, vz)
-      const t = Math.max(0, Math.min(1, (dist - 210) / 105))
-      const ridge = fbm3(vx * 0.011 - 4.3, 0.7, vz * 0.011 + 2.9, 4)
-      const peak = Math.pow(t, 1.15) * (24 + ridge * 64)
+      const t = Math.max(0, Math.min(1, (dist - 210) / 110))
+      const warpX = vx + (fbm3(vx * 0.008, 0.2, vz * 0.008, 2) - 0.5) * 38
+      const warpZ = vz + (fbm3(vx * 0.008 + 5.2, 0.6, vz * 0.008 - 1.9, 2) - 0.5) * 38
+      const ridge = fbm3(warpX * 0.011 - 4.3, 0.7, warpZ * 0.011 + 2.9, 4)
+      const sharp = 1 - Math.abs(fbm3(warpX * 0.022 + 1.1, 0.3, warpZ * 0.022 - 2.4, 3) - 0.5) * 2
+      const peak = Math.pow(t, 1.1) * (20 + ridge * 44 + Math.pow(sharp, 1.45) * 42)
       smPos.setY(i, -2 + peak)
-      const snow = Math.max(0, Math.min(1, (peak - 32) / 18))
-      smColors[i * 3] = 0.32 * (1 - snow) + 0.89 * snow
-      smColors[i * 3 + 1] = 0.35 * (1 - snow) + 0.92 * snow
-      smColors[i * 3 + 2] = 0.40 * (1 - snow) + 0.97 * snow
+      smElev[i] = peak
+    }
+    snowyMtnGeo.computeVertexNormals()
+    const smNorm = snowyMtnGeo.attributes.normal
+    for (let i = 0; i < smPos.count; i++) {
+      const peak = smElev[i]
+      const slope = 1 - Math.max(0, Math.min(1, smNorm.getY(i)))
+      // Snow clings to gentler slopes and upper ridges; exposed dark slate shows on sheer faces
+      const snow = Math.max(0, Math.min(1, (peak - 28 - slope * 20) / 18))
+      const slateShade = 0.76 + (1 - slope) * 0.24
+      smColors[i * 3] = 0.34 * slateShade * (1 - snow) + 0.91 * snow
+      smColors[i * 3 + 1] = 0.38 * slateShade * (1 - snow) + 0.94 * snow
+      smColors[i * 3 + 2] = 0.45 * slateShade * (1 - snow) + 0.99 * snow
     }
     snowyMtnGeo.setAttribute('color', new THREE.BufferAttribute(smColors, 3))
-    snowyMtnGeo.computeVertexNormals()
     const snowyMtnMesh = new THREE.Mesh(
       snowyMtnGeo,
       new THREE.MeshStandardMaterial({
+        normalMap: rockPBR.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55),
         vertexColors: true,
-        roughness: 0.9,
-        metalness: 0.03,
-        flatShading: true,
+        roughness: 0.92,
+        metalness: 0.02,
       })
     )
     earthSceneGroup.add(snowyMtnMesh)
@@ -2226,9 +2358,11 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       }
 
       tree.rotation.y = i * 1.37
-      tree.rotation.z = Math.sin(i * 2.1) * 0.035
+      const baseRotZ = Math.sin(i * 2.1) * 0.035
+      tree.rotation.z = baseRotZ
       tree.position.set(tx, -2, tz)
       earthSceneGroup.add(tree)
+      earthTrees.push({ group: tree, baseRotZ, phase: i * 1.13 })
       treePerches.push({ x: tx, y: 6.8 + (i % 4) * 1.4, z: tz })
     }
 
@@ -2625,14 +2759,15 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
     marsEnvironment.visible = false
     scene.add(marsEnvironment)
 
-    // A. 360-Degree Panoramic Photographic Martian Canyon Backdrop (texture deferred until after first Earth frame)
-    const marsPanoramaGeo = new THREE.CylinderGeometry(520, 520, 260, 64, 1, true)
+    // A. 360-Degree Martian Atmospheric Sky Dome Cylinder (tall enough to avoid any upper seam/arch)
+    const marsPanoramaGeo = new THREE.CylinderGeometry(520, 520, 560, 64, 1, true)
     const marsPanoramaMat = new THREE.MeshBasicMaterial({
-      color: 0x591307,
+      color: 0x7c311a,
       side: THREE.BackSide,
+      fog: false,
     })
     const marsPanoramaMesh = new THREE.Mesh(marsPanoramaGeo, marsPanoramaMat)
-    marsPanoramaMesh.position.y = 110
+    marsPanoramaMesh.position.y = 230
     marsEnvironment.add(marsPanoramaMesh)
 
     // B. Hyper-Realistic 3D Displaced Martian Canyon & Regolith Terrain
@@ -2679,14 +2814,15 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       marsGroundMat.color.setHex(0xffffff)
       marsGroundMat.map = marsRegolith.map
       marsGroundMat.bumpMap = marsRegolith.bumpMap
+      marsGroundMat.bumpScale = 0.55
+      marsGroundMat.normalMap = marsRegolith.normalMap
+      marsGroundMat.normalScale = new THREE.Vector2(1.6, 1.6)
+      marsGroundMat.roughness = 0.98
       marsGroundMat.needsUpdate = true
 
       boulderMat.bumpMap = marsRegolith.bumpMap
       boulderMat.needsUpdate = true
 
-      marsMtnMat.color.setHex(0xffffff)
-      marsMtnMat.map = marsRegolith.map
-      marsMtnMat.bumpMap = marsRegolith.bumpMap
       marsMtnMat.needsUpdate = true
     }, 60)
     const marsGroundMesh = new THREE.Mesh(marsGroundGeo, marsGroundMat)
@@ -2713,41 +2849,69 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       marsEnvironment.add(boulder)
     }
 
-    // C1b. Distant Hyper-Realistic 3D Martian Crater Rim Mountain Range (Pushed Further to the Horizon)
-    const marsMtnGeo = new THREE.RingGeometry(180, 420, 160, 32)
+    // C1b. Distant Photorealistic 3D Martian Crater Rim Mountain Range (stratified geology + slope coloring)
+    const mmRadSegs = isLowPerfDevice ? 128 : 200
+    const mmRingSegs = isLowPerfDevice ? 22 : 36
+    const marsMtnGeo = new THREE.RingGeometry(180, 420, mmRadSegs, mmRingSegs)
     marsMtnGeo.rotateX(-Math.PI / 2)
     const mmPos = marsMtnGeo.attributes.position
     const mmColors = new Float32Array(mmPos.count * 3)
+    const mmElev = new Float32Array(mmPos.count)
     for (let i = 0; i < mmPos.count; i++) {
       const vx = mmPos.getX(i)
       const vz = mmPos.getZ(i)
       const dist = Math.hypot(vx, vz)
+      const az = Math.atan2(vz, vx)
       const t = Math.max(0, Math.min(1, (dist - 185) / 225))
-      const ridgeBase = fbm3(vx * 0.009 + 2.4, 0.4, vz * 0.009 - 3.1, 4)
-      const sharpRidge = 1 - Math.abs(fbm3(vx * 0.021 - 0.7, 0.5, vz * 0.021 + 1.6, 3) - 0.5) * 2
+      // Sweeping deep Martian canyon valleys & open passes around the horizon
+      const valleyWave = Math.sin(az * 4.0 + 0.85) * 0.52 + Math.cos(az * 3.0 - 0.65) * 0.48
+      const valleyMask = Math.max(0.10, Math.min(1.0, (valleyWave + 0.60) * 0.92))
+      // Domain warping for natural eroded Martian ridge lines & gullies
+      const warpX = vx + (fbm3(vx * 0.007, 0.3, vz * 0.007, 2) - 0.5) * 48
+      const warpZ = vz + (fbm3(vx * 0.007 + 3.4, 0.6, vz * 0.007 - 2.1, 2) - 0.5) * 48
+      const ridgeBase = fbm3(warpX * 0.009 + 2.4, 0.4, warpZ * 0.009 - 3.1, 5)
+      const sharpRidge = 1 - Math.abs(fbm3(warpX * 0.021 - 0.7, 0.5, warpZ * 0.021 + 1.6, 4) - 0.5) * 2
       const fineCrag = fbm3(vx * 0.055, 0.2, vz * 0.055, 2)
-      const rawPeak = Math.sin(t * Math.PI * 0.94) * (26 + ridgeBase * 46 + Math.pow(sharpRidge, 1.35) * 64 + fineCrag * 16)
+      const rawPeak = Math.sin(t * Math.PI * 0.94) * (24 + ridgeBase * 52 + Math.pow(sharpRidge, 1.45) * 72 + fineCrag * 16)
       // Stepped sedimentary stratification terraces (Martian canyon geology)
-      const terrace = Math.floor(rawPeak / 6.5) * 6.5 + Math.pow((rawPeak % 6.5) / 6.5, 2.0) * 6.5
-      const peak = rawPeak * 0.40 + terrace * 0.60
+      const terrace = Math.floor(rawPeak / 6.2) * 6.2 + Math.pow((rawPeak % 6.2) / 6.2, 2.0) * 6.2
+      const peak = (rawPeak * 0.42 + terrace * 0.58) * valleyMask
       mmPos.setY(i, peak)
-
-      // Authentic Martian iron-oxide mineral color mapping
-      const crevice = 0.52 + sharpRidge * 0.48
-      mmColors[i * 3] = Math.min(1, (0.88 + fineCrag * 0.18) * crevice)
-      mmColors[i * 3 + 1] = Math.min(1, (0.34 + fineCrag * 0.1) * crevice)
-      mmColors[i * 3 + 2] = Math.min(1, (0.18 + fineCrag * 0.06) * crevice)
+      mmElev[i] = peak
+    }
+    marsMtnGeo.computeVertexNormals()
+    const mmNorm = marsMtnGeo.attributes.normal
+    for (let i = 0; i < mmPos.count; i++) {
+      const peak = mmElev[i]
+      const slope = 1 - Math.max(0, Math.min(1, mmNorm.getY(i)))
+      // Stratified mineral banding + dark basalt on steep cliff faces + ochre dust on gentler ledges
+      const band = Math.sin(peak * 0.55) * 0.5 + 0.5
+      const basaltMask = Math.max(0, Math.min(1, slope * 1.9 - 0.15))
+      const ochreDust = (1 - basaltMask) * (0.45 + band * 0.35)
+      const r = 0.34 * basaltMask + (0.76 + band * 0.22) * (1 - basaltMask) + ochreDust * 0.12
+      const g = 0.16 * basaltMask + (0.29 + band * 0.12) * (1 - basaltMask) + ochreDust * 0.06
+      const b = 0.12 * basaltMask + (0.15 + band * 0.06) * (1 - basaltMask) + ochreDust * 0.02
+      mmColors[i * 3] = Math.min(1, r)
+      mmColors[i * 3 + 1] = Math.min(1, g)
+      mmColors[i * 3 + 2] = Math.min(1, b)
     }
     marsMtnGeo.setAttribute('color', new THREE.BufferAttribute(mmColors, 3))
-    marsMtnGeo.computeVertexNormals()
     const marsMtnMat = new THREE.MeshStandardMaterial({
-      color: 0x8f341a,
+      color: 0xc26640,
+      map: rockPBR.map,
+      normalMap: rockPBR.normalMap,
+      normalScale: new THREE.Vector2(1.45, 1.45),
+      roughnessMap: rockPBR.roughnessMap,
       vertexColors: true,
-      roughness: 0.94,
-      metalness: 0.04,
+      roughness: 0.96,
+      metalness: 0.02,
     })
     const marsMtnMesh = new THREE.Mesh(marsMtnGeo, marsMtnMat)
     marsEnvironment.add(marsMtnMesh)
+
+    // Subtle drifting Martian atmospheric dust particles
+    const marsDust = createMarsDustParticles(mistTex, isLowPerfDevice)
+    marsEnvironment.add(marsDust.points)
 
     // C1c. 8 Massive Craggy Martian Perimeter Boulders (vantage points for alien crawling & peeping)
     type BoulderInfo = { x: number; y: number; z: number; r: number; angle: number; dist: number }
@@ -2782,15 +2946,10 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       bigMarsBoulders.push({ x: bx, y: 0, z: bz, r: bs.rad, angle: bs.angle, dist: bs.dist })
     })
 
-    // C1d. 3 Realistic Articulated Green Aliens (crawling across boulders & peeping from behind them)
+    // C1d. 3 Realistic Rigged Aliens (crawling across boulders & peeping from behind them)
     type AlienAgent = {
       group: THREE.Group
-      torso: THREE.Group
-      head: THREE.Group
-      leftArm: THREE.Group
-      rightArm: THREE.Group
-      leftLeg: THREE.Group
-      rightLeg: THREE.Group
+      rig: AlienRig
       fromIdx: number
       toIdx: number
       direction: 1 | -1
@@ -2801,89 +2960,11 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       peekSide: 1 | -1
     }
     const alienAgents: AlienAgent[] = []
-    const alienSkinMat = new THREE.MeshStandardMaterial({
-      color: 0x3e8a42,
-      roughness: 0.44,
-      metalness: 0.05,
-    })
-    const alienDarkMat = new THREE.MeshStandardMaterial({
-      color: 0x1b431e,
-      roughness: 0.52,
-      metalness: 0.04,
-    })
-    const alienEyeMat = new THREE.MeshPhysicalMaterial({
-      color: 0x06090c,
-      roughness: 0.04,
-      metalness: 0.2,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
-    })
-
-    const buildAlienLimb = (len: number, radius: number) => {
-      const limb = new THREE.Group()
-      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(radius, len * 0.52, 4, 8), alienSkinMat)
-      upper.position.y = -len * 0.28
-      limb.add(upper)
-      const lower = new THREE.Mesh(new THREE.CapsuleGeometry(radius * 0.82, len * 0.48, 4, 8), alienDarkMat)
-      lower.position.y = -len * 0.75
-      limb.add(lower)
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.75, len * 0.22, 4), alienDarkMat)
-      claw.position.y = -len * 1.04
-      claw.rotation.x = Math.PI
-      limb.add(claw)
-      return limb
-    }
+    const alienResources = createAlienSharedResources()
 
     for (let ai = 0; ai < 3; ai++) {
-      const aGroup = new THREE.Group()
-      const torso = new THREE.Group()
-      torso.position.y = 1.05
-      aGroup.add(torso)
-
-      const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.62, 6, 10), alienSkinMat)
-      torso.add(chest)
-      const spine = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.55, 4, 8), alienDarkMat)
-      spine.position.set(0, 0.05, -0.18)
-      torso.add(spine)
-
-      const head = new THREE.Group()
-      head.position.set(0, 0.62, 0.08)
-      torso.add(head)
-
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), alienSkinMat)
-      cranium.scale.set(0.88, 1.18, 1.12)
-      head.add(cranium)
-
-      const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), alienSkinMat)
-      jaw.position.set(0, -0.18, 0.14)
-      jaw.scale.set(0.85, 0.9, 1.1)
-      head.add(jaw)
-
-      // Large glossy obsidian-black almond eyes
-      for (const side of [-1, 1]) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), alienEyeMat)
-        eye.position.set(side * 0.14, 0.02, 0.25)
-        eye.scale.set(0.85, 1.35, 0.65)
-        eye.rotation.z = side * -0.28
-        eye.rotation.y = side * 0.25
-        head.add(eye)
-      }
-
-      const leftArm = buildAlienLimb(0.95, 0.085)
-      leftArm.position.set(-0.34, 0.34, 0.05)
-      torso.add(leftArm)
-
-      const rightArm = buildAlienLimb(0.95, 0.085)
-      rightArm.position.set(0.34, 0.34, 0.05)
-      torso.add(rightArm)
-
-      const leftLeg = buildAlienLimb(1.05, 0.1)
-      leftLeg.position.set(-0.2, -0.34, 0)
-      torso.add(leftLeg)
-
-      const rightLeg = buildAlienLimb(1.05, 0.1)
-      rightLeg.position.set(0.2, -0.34, 0)
-      torso.add(rightLeg)
+      const rig = createAlienRig(alienResources, ai)
+      const aGroup = rig.group
 
       const startBIdx = (ai * 3) % bigMarsBoulders.length
       const startB = bigMarsBoulders[startBIdx]
@@ -2898,12 +2979,7 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       const dir: 1 | -1 = ai % 2 === 0 ? 1 : -1
       alienAgents.push({
         group: aGroup,
-        torso,
-        head,
-        leftArm,
-        rightArm,
-        leftLeg,
-        rightLeg,
+        rig,
         fromIdx: startBIdx,
         toIdx: (startBIdx + dir + bigMarsBoulders.length) % bigMarsBoulders.length,
         direction: dir,
@@ -3079,8 +3155,10 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
         // DAYTIME EARTH LAUNCHPAD - Interactive 360 Mouse/Touch Look-Around!
         currentBg.copy(daySkyColor)
         scene.background = currentBg
-        expFog.color.copy(daySkyColor)
-        expFog.density = 0.0020
+        expFog.color.copy(dayFogColor)
+        expFog.density = 0.0046
+        earthHemiLight.intensity = 0.78
+        marsHemiLight.intensity = 0.0
         starMat.opacity = 0 // Invisible in daytime sunlight
 
         rocketGroup.position.set(0, 10, 0)
@@ -3214,8 +3292,10 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
         const spaceLerp = Math.min(1, (rocketGroup.position.y - 10) / 70)
         currentBg.lerpColors(daySkyColor, spaceBlack, spaceLerp)
         scene.background = currentBg
-        expFog.color.lerpColors(daySkyColor, spaceBlack, spaceLerp)
-        expFog.density = 0.0020 * (1 - spaceLerp) + 0.0006 * spaceLerp
+        expFog.color.lerpColors(dayFogColor, spaceBlack, spaceLerp)
+        expFog.density = 0.0046 * (1 - spaceLerp) + 0.0006 * spaceLerp
+        earthHemiLight.intensity = 0.78 * (1 - spaceLerp)
+        marsHemiLight.intensity = 0.0
         starMat.opacity = spaceLerp * 0.9 // Stars appear in space
 
         // CAMERA LIFTS OFF WITH ROCKET AND SMOOTHLY ENTERS COCKPIT WINDOW!
@@ -3293,8 +3373,10 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
         // 3D MARS CANYONS & DESCENT
         currentBg.copy(marsSkyColor)
         scene.background = currentBg
-        expFog.color.copy(marsSkyColor)
-        expFog.density = 0.0016
+        expFog.color.copy(marsFogColor)
+        expFog.density = 0.0021
+        earthHemiLight.intensity = 0.0
+        marsHemiLight.intensity = 0.95
         starMat.opacity = 0
 
         moonMesh.visible = false
@@ -3351,7 +3433,10 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
         // TOUCHDOWN ON JEZERO BASE - 100% PHYSICAL CONTACT WITH THE PAD DECK!
         currentBg.copy(marsSkyColor)
         scene.background = currentBg
-        expFog.color.copy(marsSkyColor)
+        expFog.color.copy(marsFogColor)
+        expFog.density = 0.0021
+        earthHemiLight.intensity = 0.0
+        marsHemiLight.intensity = 0.95
 
         // Rocket firmly planted on top of the pad target deck (y = 14.0 puts nozzle & fins flush on pad surface y = 1.8)
         rocketGroup.position.set(0, 14.0, 0)
@@ -3399,9 +3484,8 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
             const behindX = bFrom.x + outFromX * (bFrom.r * 1.25)
             const behindZ = bFrom.z + outFromZ * (bFrom.r * 1.25)
 
-            // Slide tangentially: at peepLean=0 fully hidden, at peepLean=1 head just clears edge.
-            // Max boulder displacement is 1.24*r, so 1.22*r brings head/shoulder cleanly past the side.
-            const peekSlide = bFrom.r * 1.22 * peepLean * alien.peekSide
+            // Keep feet anchored behind cover; spine & head lean sideways around the boulder edge to peek!
+            const peekSlide = bFrom.r * 0.62 * peepLean * alien.peekSide
             const bX = behindX + tanX * peekSlide
             const bZ = behindZ + tanZ * peekSlide
 
@@ -3413,31 +3497,8 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
             alien.group.rotation.x = 0
             alien.group.rotation.z = 0
 
-            // Body upright behind rock, feet on ground (torso.y=1.55 for 2.25× scale)
-            alien.torso.position.y = 1.55
-            alien.torso.position.x = 0
-            alien.torso.rotation.x = 0.28  // slight forward lean
-            alien.torso.rotation.y = alien.peekSide * 0.25 * peepLean  // subtle twist toward peek side
-            alien.torso.rotation.z = 0
-
-            // Head turns to look around boulder edge at the rocket
-            alien.head.position.x = 0
-            alien.head.position.y = 0.62
-            alien.head.rotation.x = -0.18
-            alien.head.rotation.y = alien.peekSide * 0.42 * peepLean  // rotates to look at rocket
-            alien.head.rotation.z = 0
-
-            // Arms: relaxed, braced against rock surface
-            alien.rightArm.rotation.x = -0.3
-            alien.rightArm.rotation.z =  0.45
-            alien.leftArm.rotation.x  = -0.3
-            alien.leftArm.rotation.z  = -0.45
-
-            // Legs: standing, slight squat
-            alien.leftLeg.rotation.x  = -0.35
-            alien.leftLeg.rotation.z  = -0.14
-            alien.rightLeg.rotation.x = -0.35
-            alien.rightLeg.rotation.z =  0.14
+            // Drive full-body skeletal rig (breathing, head tilt, shoulder lean, blinking, eye tracking, weight shift)
+            updateAlienLifeAnimation(alien.rig, delta, 'peep', peepLean, alien.peekSide, alien.gaitPhase)
 
             // Duck back and crawl to next boulder
             if (alien.timer >= alien.duration) {
@@ -3449,10 +3510,6 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
             // Alien crawling smoothly on all fours across Martian surface to next boulder (grounded, no flying!)
             const cNorm = Math.min(1, alien.timer / alien.duration)
             const easeT = cNorm * cNorm * (3 - 2 * cNorm)
-
-            // Reset lateral lean
-            alien.torso.position.x = 0
-            alien.head.position.x = 0
 
             // Arc at OUTER FACE of boulders (dist + radius * 1.25) so alien walks AROUND rocks, never through them
             const fromOuterDist = bFrom.dist + bFrom.r * 1.25
@@ -3484,40 +3541,9 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
             alien.group.rotation.x = 0
             alien.group.rotation.z = 0
 
-            // 4-phase diagonal trot kinematics
+            // 4-phase diagonal trot kinematics on full-body skeletal rig
             alien.gaitPhase += delta * 6.5
-
-            const ph = alien.gaitPhase
-            // Diagonal pairs: FL+BR in phase, FR+BL offset by π
-            const fl = Math.sin(ph)
-            const br = Math.sin(ph)
-            const fr = Math.sin(ph + Math.PI)
-            const bl = Math.sin(ph + Math.PI)
-
-            // Torso: 1.30 keeps feet grounded when hunched at 48° forward (torso.rotation.x=0.84)
-            alien.torso.position.y = 1.30 + Math.abs(Math.sin(ph * 2)) * 0.05
-            alien.torso.rotation.x = 0.84                 // hunched quadruped lean
-            alien.torso.rotation.y = Math.sin(ph) * 0.09 // spine lateral yaw
-            alien.torso.rotation.z = Math.cos(ph) * 0.05 // subtle roll
-
-            // Head forward-looking with slight bob
-            alien.head.position.y = 0.62
-            alien.head.rotation.x = -0.72 + Math.sin(ph * 2) * 0.05
-            alien.head.rotation.y = Math.sin(ph * 0.5) * 0.08
-            alien.head.rotation.z = 0
-
-            // Arms: front limbs drive forward/backward with proper diagonal swing
-            // Positive x rotation = arm swings forward (elbow extends)
-            alien.leftArm.rotation.x  = -0.28 + fl * 0.65   // FL swings forward when fl > 0
-            alien.leftArm.rotation.z  = -0.32 + fl * 0.12
-            alien.rightArm.rotation.x = -0.28 + fr * 0.65   // FR swings forward when fr > 0
-            alien.rightArm.rotation.z =  0.32 - fr * 0.12
-
-            // Legs: rear limbs drive in diagonal opposition to front
-            alien.leftLeg.rotation.x  = 0.22 + bl * 0.60    // BL drives when bl > 0
-            alien.leftLeg.rotation.z  = -0.22
-            alien.rightLeg.rotation.x = 0.22 + br * 0.60    // BR drives when br > 0
-            alien.rightLeg.rotation.z =  0.22
+            updateAlienLifeAnimation(alien.rig, delta, 'crawl', 0, alien.peekSide, alien.gaitPhase)
 
             // Arrived safely behind adjacent boulder
             if (cNorm >= 1) {
@@ -3533,6 +3559,26 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
             }
           }
         }
+      }
+
+      if (earthSceneGroup.visible) {
+        for (let wi = 0; wi < pondWaterUniforms.length; wi++) {
+          pondWaterUniforms[wi].uTime.value = time
+          pondWaterUniforms[wi].uFogColor.value.copy(expFog.color)
+          pondWaterUniforms[wi].uFogDensity.value = expFog.density
+        }
+        grassWindUniform.value = time
+        earthMist.group.rotation.y += delta * 0.018
+        earthWind.update(delta, time)
+        earthSun.update(time)
+        const treeGust = 0.75 + 0.45 * Math.sin(time * 0.6)
+        for (let ti = 0; ti < earthTrees.length; ti++) {
+          const tr = earthTrees[ti]
+          tr.group.rotation.z = tr.baseRotZ + Math.sin(time * 1.35 + tr.phase) * 0.035 * treeGust
+        }
+      }
+      if (marsEnvironment.visible) {
+        marsDust.update(delta)
       }
 
       renderer.render(scene, camera)
@@ -3554,6 +3600,17 @@ export function RocketLaunchExperience({ onComplete }: { onComplete?: () => void
       window.removeEventListener('pointerdown', handlePointerDown)
       window.removeEventListener('pointerup', handlePointerUp)
       window.removeEventListener('pointercancel', handlePointerUp)
+      alienResources.dispose()
+      rockPBR.dispose()
+      roughGroundPBR.dispose()
+      shoreStoneGeo.dispose()
+      shoreStoneMat.dispose()
+      mistTex.dispose()
+      earthMist.disposables.forEach((d) => d.dispose())
+      earthWind.dispose()
+      earthSun.dispose()
+      marsDust.dispose()
+      pondWaterMaterials.forEach((m) => m.dispose())
       renderer.dispose()
       if (container && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement)
